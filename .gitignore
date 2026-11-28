@@ -16,6 +16,14 @@ opencode.json.bak
 tui.json
 .*.write-lock/
 
+# cmux's OpenCode integration is vendor code that `cmux hooks opencode install`
+# rewrites on every upgrade (markers included), so it is not tracked: the V2
+# package plus the two V1-era loose files, which opencode.jsonc blocks by
+# policy because all three export id "cmux.server".
+/plugins/cmux/
+/plugins/cmux-feed.js
+/plugins/cmux-session.js
+
 # Keep the opencode-pty local plugin package manifest (its dependency on the
 # opencode-pty package is needed to install/reproduce the plugin).
 !plugins/opencode-pty/package.json
