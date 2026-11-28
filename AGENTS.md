@@ -144,6 +144,29 @@ Use pty_spawn for any task that needs to run in the background, is long-running,
 | `pty_list`  | List all PTY sessions with status, PID, line count                                          |
 | `pty_kill`  | Terminate a PTY session, optionally cleanup the buffer                                      |
 
+### Search
+
+Both `fd` (10.x) and `rg` (16.x) are installed, and the built-in `grep` and
+`glob` tools are ripgrep- and glob-backed. Reach for them in this order, and
+treat `find`/`grep` as the fallback, not the default:
+
+1. **Repo content and paths:** the `grep` and `glob` tools. They honour
+   `.gitignore`, need no shell quoting, and return `file:line` directly.
+2. **`rg` for flags the tool cannot express** or for a pipeline: `rg -w -i`,
+   `-U` multiline, `-l … | xargs`, `--json`, `-uuu --binary` for logs, state
+   directories and binaries.
+3. **`fd` for predicates instead of flag soup:** `--changed-within 2h`,
+   `--size +1M`, `-t f`, `--exec`, `-0 | xargs -0`, several roots at once.
+4. **`grep`/`find` stay right** on a remote host over `ssh`, and as pipe
+   consumers (`strings -a bin | grep -nE …`).
+
+Measured on this machine: `rg -c` over the 45 MB `opencode.log` ran in under
+10 ms against `grep`'s 0.33 s, and `fd -e log -d 3` over `~` took 0.03 s against
+`find`'s 0.35 s for the same 72 files. The catch is that `rg`/`fd` skip hidden
+paths and honour ignore files by default, so a search under `~/.local`,
+`~/Library` or a log directory needs `-uu`/`-uuu` — forgetting that is how the
+fast tool silently returns nothing.
+
 ## Workarounds
 
 One thing in this config exists only to work around an upstream bug, with a clear removal trigger.
