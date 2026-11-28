@@ -99,11 +99,12 @@ Standing preferences for projects I own.
 
 ## Cookbook
 
-`cookbook/README.md` indexes recipes for agentic tools and workflows — agentation
-in a Vite app, OpenPencil wireframes vs full design, OpenSpec roadmap/status sync,
-adversarial docs review, vocabulary standardisation, web capture. When a task matches a
-recipe, read it before acting. A recipe that keeps being needed unprompted gets a
-thin global skill pointing at it, never a second copy of the text.
+`/Users/leo/.config/opencode/cookbook/README.md` indexes recipes for agentic tools
+and workflows — agentation in a Vite app, OpenPencil wireframes vs full design,
+OpenSpec roadmap/status sync, adversarial docs review, vocabulary standardisation,
+web capture, per-project skill installs. When a task matches a recipe, read it
+before acting. A recipe that keeps being needed unprompted gets a thin global skill
+pointing at it, never a second copy of the text.
 
 ## Change / edit mode
 
@@ -194,11 +195,19 @@ Skills are reusable knowledge packages. Load them on-demand for specialized task
 
 Load a skill with the built-in `skill` tool before starting matching work:
 
-- `skill(name="jevgrep")` — plain load
-- `skill(name="shadcn")` — with optional `context` describing the task
-- `skill(name="ast-grep-outline")` — structural map of an unfamiliar module before
-  reading full source; structural code search and bulk structural edits go through the
-  built-in `ast_grep_search` / `ast_grep_replace` tools, not sed/grep across many files
+- `skill(name="openspec")` — the router in front of the twelve `openspec-*` steps
+- `skill(name="ctx")` — prior agent work, blame and graph queries on indexed projects
+- `skill(name="plannotator-inbox")` — thread, question and action syntax before sending
+
+### Skills that are not loaded
+
+Stack skills (Astro, shadcn, uv, ast-grep, Playwright-style browsing, research
+packs) are **not** global: they live in `/Users/leo/.agents/skills-available/`,
+catalogued in its `INDEX.md`, and cost nothing until a project installs one into
+`.opencode/skills/`. When a project needs a capability no listed skill covers,
+check the catalogue before improvising, and follow
+`/Users/leo/.config/opencode/cookbook/project-skills.md` — copy into the project,
+never into the global config.
 
 <!-- plannotator-inbox:start v9 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
 ## Plannotator Inbox

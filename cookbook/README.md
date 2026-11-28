@@ -15,6 +15,7 @@ that have already cost time.
 | [adversarial-docs-review](adversarial-docs-review.md) | Docs that claim more than the code does, found and fixed with evidence | Procedure (review pass) |
 | [vocabulary-standardization](vocabulary-standardization.md) | One concept under several names; retiring a term without half-renames | Procedure (rename + guard) |
 | [web-capture](web-capture.md) | A page as markdown that keeps the content and drops the boilerplate | Procedure (measured tool choice) |
+| [project-skills](project-skills.md) | A stack skill one project needs, without paying for it in every session | Procedure (catalog + install) |
 
 ## How a recipe is written
 
