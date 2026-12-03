@@ -263,6 +263,13 @@ This section is mine and outlives it — where the two differ, this one wins.
 - **What only I can do outside this conversation is a `:::action` item**, with the command in a
   fenced block: approve a deploy, sign in, touch a security key, merge a PR you cannot merge. A
   choice is still a `:::question`; a status update is neither.
+- **Inbox off for one session:** `/plannotator-inbox off` in OpenCode (0.29.8), or
+  `PLANNOTATOR_INBOX=off` in the environment (0.29.10). Both apply to that session only.
+- **Anonymous usage totals** arrived on by default in 0.29.15 and are off on this machine since
+  2026-12-03, through Inbox → Settings → About → Privacy (`usageMetrics: false` in
+  `~/.plannotator/config.json`).
+- **Telemetry toggles:** `DO_NOT_TRACK=1` stops the usage totals alone, `NO_ANON_PING=1` stops the
+  daily ping too (0.29.15 made the two separate). The ping is still on here.
 - **Never infer a commit or a push.** Explicit words only — not a reaction, not a "looks good" on
   adjacent work, not silence.
 
