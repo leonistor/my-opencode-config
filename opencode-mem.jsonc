@@ -55,7 +55,7 @@
   // ============================================
 
   // Enable web UI for managing memories (accessible at http://localhost:4747)
-  "webServerEnabled": false,
+  "webServerEnabled": true,
 
   // Port for web UI server
   "webServerPort": 4747,
@@ -311,7 +311,9 @@
 
   // Automatically update when installed as opencode-mem@latest (or a range).
   // Pinned versions like opencode-mem@2.26.0 are never auto-updated.
-  "autoUpdate": true,
+  // Off here: a same-major bump deletes the cached package dir mid-session,
+  // which broke embeddings in a live host on 2026-12-05. Upgrade by restarting.
+  "autoUpdate": false,
 
   // ============================================
   // User Profile System
@@ -327,15 +329,6 @@
 
   // Days before inactive items (all types) are eligible for removal
   "userProfileStaleDays": 2,
-
-  // Number of preferences shown in UI
-  "userProfileDisplayPreferences": 20,
-
-  // Number of patterns shown in UI
-  "userProfileDisplayPatterns": 15,
-
-  // Number of workflows shown in UI
-  "userProfileDisplayWorkflows": 10,
 
   // Number of preferences injected into LLM conversation context
   // Keep this small — the strongest signals are enough; more dilute LLM attention
