@@ -18,9 +18,13 @@
   // Default: Nomic Embed v1 (768 dimensions, 8192 context, multilingual)
   "embeddingModel": "Xenova/nomic-embed-text-v1",
 
-  // Opt-in Nomic task prefixes (search_document: / search_query:). After enabling,
-  // re-index existing memories so store and query vectors stay aligned.
-  // "embeddingUseTaskPrefixes": true,
+  // Nomic task prefixes (search_document: / search_query:). Pinned to false:
+  // opencode-mem 3.0.x defaults this to true, which invalidates every shard
+  // written by 2.x-era versions (they store no fingerprint, so the plugin
+  // synthesizes a no-prefix legacy fingerprint and then compares it against a
+  // prefixed one -> "Shard ... is incompatible or corrupt" on every write).
+  // Existing vectors are unprefixed; turning this on requires a full re-embed.
+  "embeddingUseTaskPrefixes": false,
 
   // Local pooling: "mean" (default) | "cls" | "last_token".
   // Unset → model preset (bge-m3=cls, Qwen3-Embedding=last_token) or "mean".
