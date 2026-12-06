@@ -64,8 +64,8 @@ Evaluated 2026-10-25 for OpenCode **v2.1.4** on Apple Silicon (Bun 1.4.4, local 
 The constraints that remove most of the field: it must load on OpenCode V2 (the `plugins` array, a
 `./server` export) and stay local — no cloud API key.
 
-**Status 2026-11-17:** `opencode-mem` (the runner-up below) is enabled in `opencode.jsonc`; nothing
-else here is wired in. `ctx` is installed but idle and blocked upstream — see its section.
+**Status 2026-12-06:** `opencode-mem` (the runner-up below) is enabled in `opencode.jsonc`; nothing
+else here is wired in. `ctx` is installed and indexing on an hourly schedule — see its section.
 
 ### Recommended at the time: `@mathew-cf/opencode-memory`
 
@@ -105,35 +105,51 @@ spins CPU". That was a different program — `ctx` (ctx.rs, next section). Verif
 opencode-mem 2.42.0's `package.json`: it depends on libsql/transformers/onnxruntime and has no ctx
 dependency, so the CPU loop could not have come from it.
 
-### `ctx` (ctx.rs) — history search across agents, installed but blocked
+### `ctx` (ctx.rs) — history search across agents, indexing on a schedule
 
-https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.4.1** (newest
-release, 2026-11-05) with the skill in `~/.agents/skills/ctx`. Tantivy lexical search over OpenCode,
-Continue, Zed and Claude histories, optional local-E5 semantic; no LLM cost. Meant to replace the
-frozen `opencode-history-search-v2`.
+https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.6.0**
+(installed 2026-12-03; `ctx upgrade check` reports it the latest stable release) with the skill in
+`~/.agents/skills/ctx`. Tantivy lexical search over OpenCode, Continue, Zed and Claude histories,
+optional local-E5 semantic; no LLM cost. Meant to replace the frozen `opencode-history-search-v2`.
 
-Checked 2026-11-17 — two separate faults, neither fixed yet:
+**Re-checked 2026-12-06 — both 2.4.1 blockers are gone.** The V1→V2 in-place migration that 2.4.1
+rejected as an ambiguous message-schema family now imports cleanly, and the
+`SQLite source file changed while its read snapshot was active` retry loop no longer happens.
 
-- **Schema ambiguity — the real blocker.** This machine's `opencode.db` was migrated in place from V1
-  to V2, so both generations are populated (`message` 14,238 rows and `session_message` 77,962, with
-  `part`/`session_part`/`session_v2` alongside). ctx reports that as an ambiguous message-schema
-  family: upstream ctxrs/ctx#1105, fixed by PR #1109 in **v2.2.5**, but a 2.3.0 user still reports it
-  and nothing in the 2.3.0–2.4.1 notes touches it. Locally `ctx status` shows
-  `Refresh partial (completed with source failures)` and indexes only Continue and Zed — OpenCode
-  contributes nothing.
-- **Daemon CPU loop.** While the OpenCode server holds the 1.3 GB DB open, ctx's `core_refresh`
-  retries for minutes at 40–76% CPU, failing with `SQLite source file changed while its read snapshot
-  was active`. That exact message has no upstream issue (prior art: #282, #802, #1030, and the #1132/
-  #1125 admission fix already shipped in 2.3.0) — worth filing if it matters.
+| | 2.4.1 (2026-11-17) | 2.6.0 (2026-12-06) |
+| --- | --- | --- |
+| OpenCode source | partial refresh, source failures, nothing indexed | 1,197 MB certified, 1,874 sessions, 97,426 events |
+| Per pass | retries for minutes at 40–76% CPU | one scan, then `published`; 111.9 s |
+| Index mode | `manual` was the only safe setting | `scheduled`, 60 min |
 
-Safe use today: `ctx index mode manual` (the daemon never auto-indexes) and
-`ctx search … --refresh off` (strictly read-only over the published index).
+**What a pass costs — the part that still matters.** On macOS the cheap Linux-only selective stream
+does not apply, so every pass is a full pass: ctx copies the whole 1.67 GB DB family into `~/.ctx/tmp`,
+re-reads all 1.19 GB (94 k messages), rebuilds the Tantivy generation with ~19 index threads, and
+until it was switched off also ran a Blame pass. One pass peaked at **188% of one core** for ~110 s
+(read+stage 108 s, commit 3.8 s).
+That is tolerable hourly and ruinous on the `auto` default, which watches `opencode.db-wal` and so
+starts the next pass the moment the previous one ends: the daemon accumulated **53.5 CPU-hours in
+61 hours** that way (started 2026-12-04 05:09, pid 1296).
 
-**Watch trigger:** a release **> 2.4.1** whose notes mention the import/ambiguous-schema fix. Then
-re-verify with `ctx import --provider opencode --path ~/.local/share/opencode/opencode.db` (exits
-non-zero on failure since 2.2.5) before re-enabling auto-indexing. When it works, drop
-`opencode-history-search-v2` and its `~/Library/Application Support/opencode/opencode.db` symlink in
-the same commit.
+Current settings (2026-12-06):
+
+- `ctx index mode scheduled --interval-minutes 60` — the launchd agent `rs.ctx.daemon` stays
+  supervised, filesystem watching is off, ~3% of one core, index up to an hour stale. Idle measured
+  after the change: 4.9% of one core.
+- `~/.ctx/config.toml` → `[blame] enabled = false` — no per-generation attribution pass; `ctx blame`
+  goes stale, search is unaffected, and existing segments stay on disk (re-enabling needs
+  `ctx import --all` to catch up).
+
+Catch up on demand with `ctx import --incremental`; read only the published generation with
+`ctx search … --refresh off`. The one remaining lever on the ~110 s per pass is history size (1.67 GB,
+100 k `session_message` rows): pruning OpenCode history buys speed by deleting the history ctx exists
+to search, so it is its own decision. `[sources] automatic = false` keeps only named roots if a whole
+provider route ever needs to go.
+
+**Open item:** the plugin workaround below is still in place. Its old watch trigger — "drop it when a
+ctx release fixes the import" — has fired, so retiring `opencode-history-search-v2` and its
+`~/Library/Application Support/opencode/opencode.db` symlink is now a cleanup decision, not a
+blocker: ctx indexes OpenCode independently of both.
 
 ### MCP route: Basic Memory
 

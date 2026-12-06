@@ -24,21 +24,17 @@
   "plugins": [
     // opencode-history-search: V1-only upstream (its V2 PRs sit unmerged). Superseded
     // 2026-11-12 by ctx (ctx.rs): CLI + skill installed in ~/.agents/skills — ctx
-    // itself needs no plugin entry. But ctx 2.4.1 still rejects this machine's
-    // opencode.db: BOTH schema generations are populated by the V1→V2 in-place
-    // migration (message 14,238 + session_message ~78k rows), which ctx reports as
-    // a partial refresh with source failures and indexes only Continue/Zed. Its own
-    // daemon then retries the DB in a loop at 40–76% CPU while the opencode server
-    // holds it open ("SQLite source file changed while its read snapshot was
-    // active"). Verified 2026-11-17: 2.4.1 is the newest release and the schema
-    // ambiguity is still open upstream, so the frozen V2 port below keeps covering
-    // OpenCode-history search. Drop it when a ctx release fixes the import — the
-    // full story and the watch trigger are in RESOURCES.md § Agent memory.
+    // itself needs no plugin entry. Kept only because ctx 2.4.1 could not import this
+    // machine's opencode.db; ctx 2.6.0 does (2026-12-06: 1.19 GB, 1,874 sessions), so
+    // the reason for this frozen V2 port has expired. Retiring it is a cleanup
+    // decision now, not a blocker: drop this entry and its symlink together.
+    // ctx indexes on an hourly schedule with Blame off, so the V2 tables it used to
+    // choke on cost ~110 s of one core per hour: RESOURCES.md § Agent memory.
     // Its data-dir resolution misses this machine (host DB at ~/.local/share/opencode,
     // a V1-migration location the plugin does not mirror; it expects
     // ~/Library/Application Support/opencode). Fixed by the symlink
     // ~/Library/Application Support/opencode/opencode.db → the real DB. Remove the
-    // symlink together with the plugin entry when ctx takes over.
+    // symlink together with the plugin entry when the plugin goes.
     "opencode-history-search-v2@latest",
     // "opencode-history-search",
     // opencode-pty: cannot load as a package spec on V2 (its V2 build is a
