@@ -151,23 +151,20 @@
           "OPENPENCIL_MCP_DISABLED_TOOLS": "activate_document,add_comment,analyze_clusters,analyze_colors,analyze_overlaps,analyze_spacing,analyze_typography,apply_patch,bind_variable,boolean,close_document,combine_as_variants,create_collection,create_slice,create_slot,create_variable,create_vector,delete_collection,delete_variable,diff_nodes,diff_pixels,export_component_map,export_design_tokens,export_pdf,export_svg,expose_instance_swap,flatten_nodes,get_ancestors,get_behaviour,get_bindings,get_codegen_prompt,get_collection,get_font_status,get_icons,get_path,get_selection,get_settings,get_variable,get_variable_modes,get_viewport,import_design_tokens,import_mermaid,import_svg,insert_icon,insert_library_component,lint_fix,list_available_fonts,list_collections,list_comments,list_libraries,list_statuses,list_variables,preview_patch,replace_node,reply_to_comment,resolve_comment,search_icons,search_stock_photos,search_web,set_behaviour,set_blend_mode,set_effects,set_font,set_image_fill,set_path,set_radius,set_selection,set_status,set_text,set_variable,set_variable_mode,set_viewport,transform_path,update_settings,zoom_to_fit"
         }
       },
-      // Kanzo: the local kanban board at http://localhost:4242 — the
-      // cross-project backlog for humans and agents. Its CLI has no task-write
-      // command, so this server is the only way an agent can move a card or
-      // comment on one.
-      // stdio, not the board's /mcp endpoint: `kanzo mcp` reads cwd's git remote
-      // and picks the board project itself, so next_task/list_tasks need no
-      // arguments; over HTTP every call must carry an explicit `project` slug.
-      // 10 tools, ~960 tokens of schema once per session; Code Mode collapses it
-      // to one catalog line. Absolute path because the launchd-started
-      // `opencode serve` host does not inherit ~/.cargo/bin from a shell profile.
-      // Shipped OFF like open-pencil: the server's own instructions tell an agent
-      // to keep cards current unasked, so it stays opt-in per session (/mcps)
-      // until it has been watched against the real board.
-      "kanzo": {
-        "type": "local",
+      // Kaneo: the project board at https://board.parsedw.ink, self-hosted on
+      // server.parsedw.ink (servers repo: docs/runbooks/board.md). It replaced
+      // kanzo on 2026-12-06. Kaneo ships its own Streamable HTTP MCP endpoint, so
+      // this is remote, not local: OAuth 2.1 + PKCE, and the first session that
+      // enables it sends you through /mcps to approve, after which every tool runs
+      // as your account. Shipped OFF like open-pencil — these tools move real
+      // cards on a board partners read, so it stays opt-in per session until it has
+      // been watched against the live board. No API key goes in this file; the
+      // headless route (KANEO_API_KEY, Settings → Account → Developer) is only for
+      // scripts that cannot sign in.
+      "kaneo": {
+        "type": "remote",
+        "url": "https://board.parsedw.ink/api/mcp",
         "disabled": true,
-        "command": ["/Users/leo/.cargo/bin/kanzo", "mcp"],
       },
     }
   },
