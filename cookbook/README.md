@@ -16,6 +16,7 @@ that have already cost time.
 | [vocabulary-standardization](vocabulary-standardization.md) | One concept under several names; retiring a term without half-renames | Procedure (rename + guard) |
 | [web-capture](web-capture.md) | A page as markdown that keeps the content and drops the boilerplate | Procedure (measured tool choice) |
 | [project-skills](project-skills.md) | A stack skill one project needs, without paying for it in every session | Procedure (catalog + install) |
+| [kaneo](kaneo.md) | The project board from any session: ticket keys, workspace table, per-session enable, its context cost | Setup + per-session enable |
 
 ## How a recipe is written
 
