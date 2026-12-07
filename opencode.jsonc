@@ -106,9 +106,15 @@
   },
   // OpenPencil design tooling for the `pencil` subagent
   // (oh-my-opencode-slim.json → agents.pencil). The stdio bridge discovers the
-  // running desktop app and scopes file operations to the workspace
-  // (OPENPENCIL_MCP_ROOT defaults to cwd), so a session edits the .fig inside its
-  // own project and nothing else.
+  // running desktop app and forwards tool calls to its MCP server; the bridge
+  // scopes its own file inputs/outputs to the workspace (OPENPENCIL_MCP_ROOT
+  // defaults to cwd), while app-side document and export paths also obey the
+  // file root in the app's Settings › MCP (the app replaces an
+  // OPENPENCIL_MCP_ROOT set before launch).
+  //
+  // 0.18.0 moved the app's MCP tool switches into Settings. The env denylist
+  // below replaces those switches for this entry, so the wireframe posture does
+  // not depend on the app page staying in sync.
   //
   // Shipped OFF by default: design work is the exception, not the rule, and the
   // entry otherwise spawns a bridge process in every session. Turn it on where
@@ -152,15 +158,21 @@
           // The wireframe set: build, layout, components, text, verification. No
           // variables/design-system plumbing, vectors, booleans, diff, icons,
           // comments, settings or eval. `update_node` covers text, size and
-          // corner radius, so set_text/set_radius/node_move/node_resize stay off.
+          // corner radius, so the dedicated set_text and set_radius stay off.
           //
-          // 0.17.0 renamed most of the surface (117 tools, all verb-first;
-          // boolean_union → boolean {op}, path_* → get_path/set_path/
-          // transform_path, get_comments → list_comments, and so on). The list
-          // below is regenerated against the running 0.17.0 server and leaves
-          // exactly 42 tools enabled. Disabled names are matched literally, so a
-          // stale name silently re-enables its renamed replacement — re-run the
-          // comparison after every OpenPencil upgrade.
+          // 0.18.0 added 15 tools and renamed none (127 reachable with a design
+          // document, 117 in 0.17.0; 5 of the 15 appear only when a slides
+          // document is open). The list below is regenerated against the running
+          // 0.18.0 server and leaves exactly 42 tools enabled in either document
+          // kind. Disabled names are matched literally, so a stale name silently
+          // re-enables its renamed replacement — re-run the comparison after
+          // every OpenPencil upgrade, once with a design and once with a slides
+          // document open, or the deck tools stay unseen.
+          //
+          // Off: AI image/vector generation, specs, code export, the authoring
+          // reference, document summaries, library listing roles, and the five
+          // deck tools (get_deck, create_slides, move_slides, set_slides,
+          // set_animations).
           //
           // Observation-loop add-on (2026-11-14): a project where the owner
           // points at layers and leaves feedback drops these seven from ITS OWN
@@ -170,7 +182,7 @@
           // layers; agents read, reply, resolve). The wireframe-only default
           // here is deliberate and stays. Working example:
           // ~/work/darius/la-ade-insta-static/.opencode/opencode.jsonc
-          "OPENPENCIL_MCP_DISABLED_TOOLS": "activate_document,add_comment,analyze_clusters,analyze_colors,analyze_overlaps,analyze_spacing,analyze_typography,apply_patch,bind_variable,boolean,close_document,combine_as_variants,create_collection,create_slice,create_slot,create_variable,create_vector,delete_collection,delete_variable,diff_nodes,diff_pixels,export_component_map,export_design_tokens,export_pdf,export_svg,expose_instance_swap,flatten_nodes,get_ancestors,get_behaviour,get_bindings,get_codegen_prompt,get_collection,get_font_status,get_icons,get_path,get_selection,get_settings,get_variable,get_variable_modes,get_viewport,import_design_tokens,import_mermaid,import_svg,insert_icon,insert_library_component,lint_fix,list_available_fonts,list_collections,list_comments,list_libraries,list_statuses,list_variables,preview_patch,replace_node,reply_to_comment,resolve_comment,search_icons,search_stock_photos,search_web,set_behaviour,set_blend_mode,set_effects,set_font,set_image_fill,set_path,set_radius,set_selection,set_status,set_text,set_variable,set_variable_mode,set_viewport,transform_path,update_settings,zoom_to_fit"
+          "OPENPENCIL_MCP_DISABLED_TOOLS": "activate_document,add_comment,analyze_clusters,analyze_colors,analyze_overlaps,analyze_spacing,analyze_typography,apply_patch,bind_variable,boolean,close_document,combine_as_variants,create_collection,create_slice,create_slides,create_slot,create_spec,create_variable,create_vector,delete_collection,delete_variable,diff_nodes,diff_pixels,edit_spec,export_code,export_component_map,export_design_tokens,export_pdf,export_svg,expose_instance_swap,flatten_nodes,generate_image,generate_vector,get_ancestors,get_authoring_reference,get_behaviour,get_bindings,get_codegen_prompt,get_collection,get_deck,get_document_info,get_font_status,get_icons,get_path,get_selection,get_settings,get_spec,get_variable,get_variable_modes,get_viewport,import_design_tokens,import_mermaid,import_svg,insert_icon,insert_library_component,lint_fix,list_available_fonts,list_collections,list_comments,list_libraries,list_statuses,list_variables,move_slides,preview_patch,replace_node,reply_to_comment,resolve_comment,search_icons,search_stock_photos,search_web,set_animations,set_behaviour,set_blend_mode,set_effects,set_font,set_image_fill,set_listing_role,set_path,set_radius,set_selection,set_slides,set_spec,set_status,set_text,set_variable,set_variable_mode,set_viewport,transform_path,update_settings,zoom_to_fit"
         }
       },
       // Kaneo: the project board at https://board.parsedw.ink, self-hosted on

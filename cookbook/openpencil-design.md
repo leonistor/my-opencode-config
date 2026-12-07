@@ -4,9 +4,10 @@
 pass (`@pencil`) or a finished visual pass (`@designer`). **Do not use** for a
 one-off sketch that a text mock or an HTML page answers faster.
 
-The API surface, CLI flags and MCP tools live in `skills/open-pencil/SKILL.md`
-(vendored from upstream v0.17.0). This recipe is the *decision* layer: which
-mode, which tools, and how the result leaves the editor.
+The API surface, CLI flags and MCP tools live in `skills/open-pencil/`
+(`SKILL.md` plus its `references/`, vendored from upstream v0.18.0). This recipe
+is the *decision* layer: which mode, which tools, and how the result leaves the
+editor.
 
 ## Pick the mode first
 
@@ -52,18 +53,22 @@ says so; that is the handoff, not a failure.
 
 ## Tool selection is a denylist of literal names
 
-`OPENPENCIL_MCP_DISABLED_TOOLS` (comma list) keeps the wireframe posture. In 0.17.0
-the surface is 117 verb-first tools; the list leaves **exactly 42** enabled:
-build, layout, components, text, verification. Off: variables and design-system
-plumbing, vectors, booleans, diff/patches, icons, comments, settings, `eval`.
+`OPENPENCIL_MCP_DISABLED_TOOLS` (comma list) keeps the wireframe posture. In 0.18.0
+the surface is 127 tools with a design document open (117 in 0.17.0), plus five
+deck-only tools that appear when a slides document is open; the list leaves
+**exactly 42** enabled in either kind: build, layout, components, text,
+verification. Off: variables and design-system plumbing, vectors, booleans,
+diff/patches, icons, comments, settings, `eval`, AI image/vector generation,
+specs, code export, and decks.
 
 - Names are matched **literally**, so a renamed tool silently re-enables. After
   every OpenPencil upgrade: `openpencil tool list`, diff against the enabled set,
   regenerate the denylist, and verify the server starts clean with the expected
-  count.
+  count. Run it once with a design document and once with a slides document open,
+  or the deck tools stay unseen.
 - The **observation-loop variant** (a project where you iterate on an existing
-  design with comments) adds the seven comment/selection tools back (68 disabled
-  names).
+  design with comments) adds the seven comment/selection tools back (83 disabled
+  names: 78 in a design document plus the five deck tools).
 - The full-design mode drops the denylist entirely; variables, components and
   `set_behaviour` become legitimate. Do not run full design under the wireframe
   set — it cannot express a design system.
