@@ -255,6 +255,11 @@ This section is mine and outlives it — where the two differ, this one wins.
 - **A decision is a choice between artefacts, paths, scopes, layouts, languages, dependencies,
   orderings, or what "done" means.** It goes to the Inbox every time, whether I am in the chat or
   not. Chat is for what I raise there, a one-line factual check, and status.
+- **A reply that is a document is opened in Plannotator, not pasted into chat.** Research notes,
+  plans, architecture write-ups, specs and long structured answers — and any reply carrying several
+  points for me to answer or correct — go through the `plannotator` tool first (`last` for the
+  message being written, `annotate` for a file on disk) and the turn ends there. I comment on the
+  text; the chat keeps the one-line pointer and status.
 - **An attachment is evidence, never the place the question lives.** Hand over finished work with
   the ask as a `:::question` in the message body; pictures go inline where you write about them.
 - **At most four questions per message** (the tool allows about eight). More than that is two sends.
