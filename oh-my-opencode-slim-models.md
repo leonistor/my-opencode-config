@@ -189,7 +189,7 @@ been known not to reconcile.
 
 | Agent | Model | Variant | Why |
 | --- | --- | --- | --- |
-| orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `none\|low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 — same rates, more reasoning on the lane that drives every turn. |
+| orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 in intent, **actually applied 2026-12-07** via the top-level `model` key (the preset cannot set it) — same rates, more reasoning on the lane that drives every turn. |
 | oracle | `opencode-go/deepseek-v4-pro` | `max` | Flagship reasoning on the cheapest lane. Measured volume is tiny — ~$0.42/mo, nowhere near its allowance. |
 | explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Volume lane. Cheapest model in the catalogue on all three rates; the only cheap-tier model exposing `minimal`. **Contributes training data** — owner-accepted trade. Contributor tier stays off the lanes that write plans and code. |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Multimodal UI work. Flat rates (0.15/0.60/0.015), full `low\|medium\|high\|xhigh\|max` ladder, **no context tier**, 1M ctx, $80 allowance — measured 4.1% of the allowance at the designer's own mix. Replaced `claude-haiku-5-5 @ medium` on 2026-11-26; see § Measured Go allowance for why. Haiku stays the polish-critical option if minimax's UI judgment disappoints. |
@@ -250,6 +250,55 @@ cheap: at ds-flash rates cache read is only ~34% of the per-message cost, so
 189k → 500k per turn is ~8.3 → 13.1 allowance points for the same turn count.
 That is what the 2026-11-26 `compaction.buffer` 70% → 50% change buys.
 
+### Repriced at the 2026-12-07 mix
+
+Re-measured before the re-engineer work: 14,126 orchestrator turns in 30 days,
+6,700 fresh in / 334 out / 395 reasoning / **177,414 cache read** per turn,
+**35.1% inside the 2× peak windows**. At Go rates that is **$37.7/mo, 18.8% of
+the lane's $200 limit**; the live meter read 12% monthly (cycle 11-26 → 12-26),
+so the fleet pace is ~$54/mo. Repricing every Go Plus candidate at that mix,
+against its own monthly limit:
+
+| model | $/mo | own limit | % of own limit | vs flash | vision |
+| --- | ---: | ---: | ---: | ---: | :---: |
+| `deepseek-v4.1-flash` | 37.7 | $200 | 19% | 1.00× | yes |
+| `deepseek-v4-pro` | 186.4 | $60 | **311%** | 4.95× | no |
+| `hy4` | 209.9 | $240 | 87% | 5.57× | yes |
+| `hy4-flash` | 17.0 | $200 | 9% | 0.45× | yes |
+| `longcat-2.5` | 55.8 | $240 | 23% | 1.48× | yes |
+| `glm-5.3-flash` | 94.5 | $180 | 53% | 2.51× | yes |
+| `glm-5.3` | 829.4 | $400 | 207% | 22.0× | no |
+| `minimax-m3.1-flash` | 58.0 | $80 | 72% | 1.54× | yes |
+| `minimax-m4` | 232.9 | $60 | 388% | 6.18× | yes |
+| `mimo-v2.6-pro` | 59.2 | $60 | 99% | 1.57× | yes |
+| `gpt-6-luna` | 39.7 | $60 | 66% | 1.05× | yes |
+| `claude-haiku-5-5` | 39.7 | $60 | 66% | 1.05× | yes |
+| `qwen3.8-flash` | 59.1 | $90 | 66% | 1.57× | yes |
+| `qwen3.7-plus` | 154.6 | $180 | 86% | 4.10× | yes |
+| `qwen4-max` | 376.3 | $60 | 627% | 9.98× | yes |
+| `kimi-k3.1-pro` | 793.5 | $120 | 661% | 21.1× | yes |
+| `step-5` | 373.1 | $60 | 622% | 9.90× | yes |
+| `grok-4.7` | 1504.2 | $60 | 2507% | 39.9× | yes |
+
+- **The cheap end is not an upgrade.** `hy4-flash` is 0.45× on price with no
+  record on this lane; `mimo-v2.6-flash` is ~0.6× and also unproven. Neither is
+  documented as stronger than the model that already measured ~0% errored steps.
+- **The strong end overruns its own limit by 2–6×.** `hy4` (87% of $240) is the
+  only bigger model that nearly fits; it leaves no headroom and costs 5.6× per
+  turn. `deepseek-v4-pro` is the one genuine step up, and its 5h window is 20%
+  of $60 = $12, so a heavy day throttles the window before the month.
+- **Pro per session is affordable.** A 300-turn session at 300k cached context
+  / 6k in / 1k out costs **$4.89 on pro (8.2% of its limit, 41% of its 5h
+  window)** against $0.94 on flash. One or two hard planning sessions are
+  comfortable; three inside 5h are not. Pro is `high|max` only and **has no
+  vision** — escalate reasoning-bound sessions, not screenshot-bound ones.
+- **Effort is the real lever.** The `high` → `max` step adds ~220 reasoning
+  tokens/turn on this model (measured on `fixer`), i.e. **+$2.52/mo** on the
+  orchestrator's volume — ~1.3% of the $200 limit. Applied 2026-12-07 through
+  the top-level `model` key (see decision log).
+
+Full evidence note: `orchestrator-upgrade-2026-12-07.md`.
+
 ### Levers
 
 - **Cheaper:** orchestrator `@ high` is the previous default and a proven
@@ -257,11 +306,11 @@ That is what the 2026-11-26 `compaction.buffer` 70% → 50% change buys.
   is GLM that degenerates there). Drop to `high` when the weekly window bites.
 - **More performance: there is none in a model swap.** `deepseek-v4.1-flash`
   is already the best capability-per-allowance model for a 1M-context
-  high-volume lane; every stronger Go model costs 1.6×–35× more allowance per
+  high-volume lane; every stronger Go model costs 1.5×–40× more allowance per
   turn at the measured mix, and the only genuine step up (`deepseek-v4-pro`)
-  would burn 143% of its own $60 limit on the orchestrator's volume alone
-  (§ Measured Go allowance). The lane's `max` is also **not** set by this
-  preset — see Gotchas (variants).
+  would burn **311%** of its own $60 limit on the orchestrator's volume alone
+  (§ Repriced at the 2026-12-07 mix). The lane's `max` is now applied through
+  the top-level `model` key — see Gotchas (variants).
 - **Designer cost — taken 2026-11-26.** The lane moved to
   `minimax-m3.1-flash @ medium`. It was 16.1% of the whole monthly allowance,
   not because Haiku's headline rates are high but because 65% of its turns ran
@@ -497,22 +546,26 @@ its floor and its declaration is the one thing left to keep in sync.
   orchestrator. The orchestrator's model and variant come from the session's
   selected model, i.e. the TUI picker or the top-level `model` key. Evidence in
   the records: `fixer` shows `high` and `max` and its reasoning moves with them
-  (280 → 487 tokens per turn), while `orchestrator` on the same model shows only
-  `default` and `high`, reasoning flat at ~350/turn, and **no step at the
+  (280 → 500 tokens per turn), while `orchestrator` on the same model shows
+  only `default` and `high`, reasoning flat at ~350/turn, and **no step at the
   2026-11-17 switch to `max`**. So the `max` in the preset's orchestrator row is
-  aspirational. To get it, pick the variant in the picker, or set
+  aspirational. **Taken 2026-12-07:** `opencode.jsonc` now carries the top-level
   `"model": { "providerID": "opencode-go", "model": "deepseek-v4.1-flash",
-  "variant": "max" }` at the top of `opencode.jsonc` — but note that is a
-  *session default*, so it also applies while another preset is active, and a
-  variant the selected model does not declare is rejected by the host.
+  "variant": "max" }`, and a fresh `opencode run --agent orchestrator` after
+  `opencode reload` recorded `variant: max` (the session that made the edit kept
+  `default` — a session does not change mid-flight). Note it is a *session
+  default*, so it also applies while another preset is active, and a variant
+  the selected model does not declare is rejected by the host.
 - **A valid `variant` is not a working `variant`.** `GLM-5.3-Flash @ low`
   satisfies the schema but degenerates into an unbounded reasoning loop or
   empty output — verified on three distinct agents, so it is a property of
   the model/variant pair, not of any agent. The same model at `high` is fine;
   `deepseek-v4.1-flash @ low` is fine. Canary any new cheap variant before
   trusting a lane to it.
-- **Ladders** (set `variant` only from these): DeepSeek-V4.1-Flash
-  `none|low|high|max`; MiniMax-M3.1-Flash `low|medium|high|xhigh|max`;
+- **Ladders** (set `variant` only from these; verified against
+  `GET /inference/go/v1/models` on 2026-12-07): DeepSeek-V4.1-Flash
+  `low|high|max` (no `none`); DeepSeek-V4-Pro `high|max`; MiniMax-M3.1-Flash
+  `low|medium|high|xhigh|max`;
   GLM-5.3 / GLM-5.3-Flash / Kimi-K3 `low|high|max`; MiniMax-M3 /
   Nemotron-3-Super `low|medium|high`; Inkling 2 Small
   `minimal|low|medium|high|max` (no `none`), Inkling 2 Mini and Inkling add
@@ -766,3 +819,22 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   windows throttle. The orchestrator's effort is *not* part of this — see the
   entry above; it comes from the session's selected model, so a new session
   still needs the variant picked.
+- **2026-12-07 — orchestrator effort set to `max` via the top-level `model`
+  key (owner pick: every new session).** The preset could never set it, so the
+  lane had run at `default` for its whole life (14,744 turns at ~361 reasoning
+  tokens/turn). `opencode.jsonc` now carries
+  `"model": { "providerID": "opencode-go", "model": "deepseek-v4.1-flash",
+  "variant": "max" }`; `opencode reload` + a fresh
+  `opencode run --agent orchestrator` recorded `variant: max` (the editing
+  session stayed `default`, as expected). Cost at the measured mix: **+$2.52/mo**
+  (jump in reasoning tokens calibrated on `fixer`'s `high`→`max` step), ~1.3%
+  of the $200 limit; the lane stays at 19% of its limit at `max`. The same day's
+  repricing (§ Repriced at the 2026-12-07 mix) confirmed no model swap is
+  justified: pro is 311% of its own $60 limit as a daily lane, and the only
+  bigger model that nearly fits (`hy4`, 87% of $240) costs 5.6× per turn with no
+  record here. Pro stays the per-session escalation (~$4.9 for a 300-turn
+  session, 8.2% of its limit; no vision). Verify over two weeks: reasoning
+  tokens/turn (expect ~+220), retry/error counts, and re-delegation rate.
+  Operational lever with no quality change: 35.1% of the lane's turns sit in the
+  DeepSeek 2× window (03:00–06:00 and 08:00–12:00 EET) — scheduling long
+  sessions outside them is a bigger saving than the effort upgrade costs.

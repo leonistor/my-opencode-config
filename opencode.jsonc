@@ -1,6 +1,19 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "plan",
+  // Session default model. The slim preset cannot set the primary agent's
+  // effort (its binding is `future-children-only`), so the preset's
+  // `orchestrator.variant: "max"` never reached the lane — the recorded
+  // orchestrator turns were all at `default` (~361 reasoning tokens/turn).
+  // Setting the variant here is the documented route. Measured cost of max on
+  // this lane: +~$2.5/mo (~1% of the $200 Go Plus limit), and a live canary on
+  // 2026-12-07 accepted and recorded `max`. Model is the same
+  // `deepseek-v4.1-flash` the `opencode-go` preset already pins.
+  "model": {
+    "providerID": "opencode-go",
+    "model": "deepseek-v4.1-flash",
+    "variant": "max",
+  },
   // Compaction: `buffer` is the room kept free, so a bigger number compacts
   // EARLIER. The bill on this account is turns x context, and a 1M window lets
   // a session drift to ~850k before the default 15% buffer fires. The seven
