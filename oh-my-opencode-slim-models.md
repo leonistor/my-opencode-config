@@ -189,7 +189,7 @@ been known not to reconcile.
 
 | Agent | Model | Variant | Why |
 | --- | --- | --- | --- |
-| orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 in intent, **actually applied 2026-12-07** via the top-level `model` key (the preset cannot set it) — same rates, more reasoning on the lane that drives every turn. |
+| orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 in intent, **applied 2026-12-07 via the model picker's remembered variant** (the preset cannot set it, and the root `model` key does not retain a variant) — same rates, more reasoning on the lane that drives every turn. |
 | oracle | `opencode-go/deepseek-v4-pro` | `max` | Flagship reasoning on the cheapest lane. Measured volume is tiny — ~$0.42/mo, nowhere near its allowance. |
 | explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Volume lane. Cheapest model in the catalogue on all three rates; the only cheap-tier model exposing `minimal`. **Contributes training data** — owner-accepted trade. Contributor tier stays off the lanes that write plans and code. |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Multimodal UI work. Flat rates (0.15/0.60/0.015), full `low\|medium\|high\|xhigh\|max` ladder, **no context tier**, 1M ctx, $80 allowance — measured 4.1% of the allowance at the designer's own mix. Replaced `claude-haiku-5-5 @ medium` on 2026-11-26; see § Measured Go allowance for why. Haiku stays the polish-critical option if minimax's UI judgment disappoints. |
@@ -295,7 +295,7 @@ against its own monthly limit:
 - **Effort is the real lever.** The `high` → `max` step adds ~220 reasoning
   tokens/turn on this model (measured on `fixer`), i.e. **+$2.52/mo** on the
   orchestrator's volume — ~1.3% of the $200 limit. Applied 2026-12-07 through
-  the top-level `model` key (see decision log).
+  the model picker's remembered variant (see Gotchas and decision log).
 
 Full evidence note: `orchestrator-upgrade-2026-12-07.md`.
 
@@ -310,7 +310,7 @@ Full evidence note: `orchestrator-upgrade-2026-12-07.md`.
   turn at the measured mix, and the only genuine step up (`deepseek-v4-pro`)
   would burn **311%** of its own $60 limit on the orchestrator's volume alone
   (§ Repriced at the 2026-12-07 mix). The lane's `max` is now applied through
-  the top-level `model` key — see Gotchas (variants).
+  the picker's remembered variant — see Gotchas (variants).
 - **Designer cost — taken 2026-11-26.** The lane moved to
   `minimax-m3.1-flash @ medium`. It was 16.1% of the whole monthly allowance,
   not because Haiku's headline rates are high but because 65% of its turns ran
@@ -540,22 +540,22 @@ its floor and its declaration is the one thing left to keep in sync.
 
 ## Gotchas (variants)
 
-- **A preset cannot set the primary agent's effort.** The plugin's session
-  binding declares `affects: "future-children-only"` — a preset applies to the
-  session's *team* (oracle, explorer, designer, fixer, pencil), never to the
-  orchestrator. The orchestrator's model and variant come from the session's
-  selected model, i.e. the TUI picker or the top-level `model` key. Evidence in
-  the records: `fixer` shows `high` and `max` and its reasoning moves with them
-  (280 → 500 tokens per turn), while `orchestrator` on the same model shows
-  only `default` and `high`, reasoning flat at ~350/turn, and **no step at the
-  2026-11-17 switch to `max`**. So the `max` in the preset's orchestrator row is
-  aspirational. **Taken 2026-12-07:** `opencode.jsonc` now carries the top-level
-  `"model": { "providerID": "opencode-go", "model": "deepseek-v4.1-flash",
-  "variant": "max" }`, and a fresh `opencode run --agent orchestrator` after
-  `opencode reload` recorded `variant: max` (the session that made the edit kept
-  `default` — a session does not change mid-flight). Note it is a *session
-  default*, so it also applies while another preset is active, and a variant
-  the selected model does not declare is rejected by the host.
+- **A session's selected variant beats the agent's; presets only feed agents.**
+  The orchestrator's effective variant is the session's selected model. The
+  preset's orchestrator row does reach the agent registry — a CLI
+  `opencode run --agent orchestrator` on 2026-12-07 recorded `variant: max` —
+  but every TUI session is created with the picker's remembered model+variant
+  and kept starting at `default`, so the flat ~350 reasoning tokens/turn in the
+  earlier records are that selection, not a preset that failed to apply.
+  **The root `model` key is not a route either:** the V2 catalog default
+  "retains only the default provider and model, not a variant" (docs/Models
+  § Defaults); a `plan` canary with
+  `{providerID, model, variant: "max"}` in `opencode.jsonc` recorded a null
+  variant. **Fixed 2026-12-07:** the picker stores one variant per model in
+  `~/.local/state/opencode/model.json`; the entry for this model was `default`
+  and is now `max`. The live session was switched with `session.switchModel`
+  (the next call recorded `max` in `session_message`); editing config never
+  changes a session mid-flight.
 - **A valid `variant` is not a working `variant`.** `GLM-5.3-Flash @ low`
   satisfies the schema but degenerates into an unbounded reasoning loop or
   empty output — verified on three distinct agents, so it is a property of
@@ -802,15 +802,16 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   available and the preset on one provider. Not verified: a designer canary on
   a real UI task (do that before trusting it), and the 5h/weekly window
   behaviour at the bigger buffer.
-- **2026-11-26 — recorded, not fixed: the preset cannot set the orchestrator's
+- **2026-11-26 — recorded, not fixed: the preset cannot set the session's
   effort.** The session binding is `future-children-only`, so the `max` in this
-  file's orchestrator row never reaches the request; the records show
-  `orchestrator` only ever at `default`/`high` with reasoning flat at ~350
-  tokens/turn, against `fixer`'s clear 280 → 487 between `high` and `max`. The
-  workaround is a session-level `model` variant in `opencode.jsonc` or the
-  picker, and it was deliberately not applied: a session default would also
-  govern sessions running another preset, and a model that does not declare
-  `max` would have the turn rejected. See Gotchas (variants).
+  file's orchestrator row never reaches a TUI session's request; the records
+  show `orchestrator` only ever at `default`/`high` with reasoning flat at
+  ~350 tokens/turn, against `fixer`'s clear 280 → 487 between `high` and
+  `max`. At the time the workaround was recorded as a session-level variant in
+  `opencode.jsonc`; **corrected 2026-12-07:** that root key does not retain a
+  variant, the durable route is the picker's per-model entry in
+  `~/.local/state/opencode/model.json`, and the agent row does reach CLI runs.
+  See Gotchas (variants).
 - **2026-11-26 — global default preset switched `openrouter` →
   `opencode-go`** (owner). The subscription is sunk, so a Go lane costs $0 at
   the margin, and the two changes above (designer off the Haiku context tier,
@@ -819,14 +820,19 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   windows throttle. The orchestrator's effort is *not* part of this — see the
   entry above; it comes from the session's selected model, so a new session
   still needs the variant picked.
-- **2026-12-07 — orchestrator effort set to `max` via the top-level `model`
-  key (owner pick: every new session).** The preset could never set it, so the
-  lane had run at `default` for its whole life (14,744 turns at ~361 reasoning
-  tokens/turn). `opencode.jsonc` now carries
-  `"model": { "providerID": "opencode-go", "model": "deepseek-v4.1-flash",
-  "variant": "max" }`; `opencode reload` + a fresh
-  `opencode run --agent orchestrator` recorded `variant: max` (the editing
-  session stayed `default`, as expected). Cost at the measured mix: **+$2.52/mo**
+- **2026-12-07 — orchestrator effort set to `max` via the picker's remembered
+  variant (owner pick: every new session), after the top-level `model` key was
+  found inert.** The lane had run at `default` for its whole life (14,744 turns
+  at ~361 reasoning tokens/turn). The preset row does set `max` on the agent —
+  a fresh `opencode run --agent orchestrator` recorded `variant: max` — but a
+  TUI session starts with its own selected model, and that selection wins. The
+  root `model` object is not a route: V2 "retains only the default provider and
+  model, not a variant" (docs/Models § Defaults), and a `plan` canary recorded
+  a null variant with it in place. The durable fix is the picker's per-model
+  entry in `~/.local/state/opencode/model.json`: it held `default` for
+  `opencode-go/deepseek-v4.1-flash`, was set to `max`, and a fresh TUI canary
+  then recorded `max`. The live session was switched with `session.switchModel`
+  and now records `max`. Cost at the measured mix: **+$2.52/mo**
   (jump in reasoning tokens calibrated on `fixer`'s `high`→`max` step), ~1.3%
   of the $200 limit; the lane stays at 19% of its limit at `max`. The same day's
   repricing (§ Repriced at the 2026-12-07 mix) confirmed no model swap is

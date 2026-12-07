@@ -60,9 +60,12 @@ applied to the orchestrator's 14,126 turns and peak share: **+$2.52/mo**, ~1.3% 
 $200 limit, ~1.5 points of the monthly meter. Affordability is not the question.
 
 **Apply:** pick `deepseek-v4.1-flash#max` in the session model picker (per session, leaves
-the other presets intact), or make it the default with the top-level `model` key in
-`opencode.jsonc` (`{providerID, model, variant}`). The latter governs every new session
-under every preset, so canary a fresh session after the edit.
+the other presets intact). **Correction 2026-12-07:** the top-level `model` key does not
+work — the V2 catalog default "retains only the default provider and model, not a
+variant", and a `plan` canary with the object in place recorded a null variant. The
+picker's choice is persisted per model in `~/.local/state/opencode/model.json`; that
+entry was `default` and is now `max`, which a fresh TUI canary recorded. A live session
+is switched with `session.switchModel`, not by editing config.
 
 ## Lever 2 — model swap: repriced at this lane's mix
 
