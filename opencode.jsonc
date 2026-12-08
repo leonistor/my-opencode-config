@@ -200,6 +200,23 @@
         "url": "https://board.parsedw.ink/api/mcp",
         "disabled": true,
       },
+      // Grimoire: personal bookmarks at https://bookmarks.parsedw.ink, trial
+      // 2026-12-08 recall-only. Server runbook: servers docs/runbooks/grimoire-mcp.md.
+      // Header auth (oauth:false required), full-scope token from a 0600 file,
+      // opt-in per session. `{file:}` not `{env:}` on purpose: the shared server
+      // is launched from whatever shell is open (here fish), and its environment
+      // is a snapshot from before GRIMOIRE_MCP_TOKEN existed in .bash_profile,
+      // so `{env:}` resolved to "" and every handshake was a 401. A file is
+      // shell-independent and the config watcher re-reads it live.
+      "grimoire": {
+        "type": "remote",
+        "url": "https://bookmarks.parsedw.ink/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {file:~/.secrets/grimoire-mcp-token}"
+        },
+        "disabled": true,
+      },
     }
   },
   "policies": [
