@@ -24,8 +24,11 @@ deliberately not the default.
 
 ## One-time setup
 
-- **Nothing to install.** GitHub and Plannotator supply the renderer; the
-  source is an ordinary fenced block.
+- **No renderer to install.** GitHub and Plannotator supply it; the source is
+  an ordinary fenced block.
+- The only agent-side instruction is a thin global skill,
+  `~/.agents/skills/mermaid-diagrams/SKILL.md` (model-invocable, ~287 tokens).
+  It points here and holds no copy of this recipe.
 - Optional syntax reference only if recall becomes a recurring problem:
   `asm install github:sickn33/antigravity-awesome-skills:skills/mermaid-expert`
   (~600 tokens, unverified). Not installed by default.
@@ -38,8 +41,9 @@ deliberately not the default.
 
 ## Per session or per run
 
-- No global switch and no skill invocation: agents write the fence directly.
-  The recipe is read when the task matches it, not injected every session.
+- The `mermaid-diagrams` skill auto-triggers when a doc, plan or Inbox message
+  needs a diagram and points here; this recipe is not injected every session.
+  Agents write the fence directly — no runtime setup.
 - In an Inbox message a `mermaid` fence draws itself; attach a `.mmd` file
   instead when the diagram is large enough to want pan/zoom.
 
