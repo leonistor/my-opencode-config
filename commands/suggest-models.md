@@ -13,7 +13,7 @@ there).
 Print the command output exactly as shown, inside a single fenced code block. Keep any warnings and
 the "Apply:" line. Add no columns, no "why" or commentary, and do not reformat the numbers.
 
-- Argument is a preset name: `opencode-go`, `nomoney`, `openrouter`
+- Argument is a preset name: `opencode-go`, `go-peak`, `nomoney`, `openrouter`
   (`--all` for all of them; no argument = the active preset).
 - To switch the session to a preset, use the built-in `/preset <name>`.
 - Rationale and per-agent trade-offs live at `~/.config/opencode/oh-my-opencode-slim-models.md`

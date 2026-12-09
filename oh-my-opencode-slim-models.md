@@ -2,11 +2,14 @@
 
 Presets for `~/.config/opencode/oh-my-opencode-slim.json`. The active preset is
 whatever its `preset` key names — that key is authoritative (currently
-`opencode-go`, since 2026-11-26; `openrouter` was active 11-22 → 11-26). Three
+`opencode-go`, since 2026-11-26; `openrouter` was active 11-22 → 11-26). Four
 presets exist:
 
 - **`opencode-go`** — the subscription lane set and the daily driver since
   2026-11-26. Everything on the Go subscription, balance leaning cheap.
+- **`go-peak`** — `opencode-go` for DeepSeek's 2× window (Mon–Fri 03:00–06:00
+  and 08:00–12:00 EET). The two `deepseek-v4.1-flash` lanes move to
+  `hy4-flash`; the oracle, explorer and designer do not change.
 - **`openrouter`** — the all-cash alternative, active 2026-11-22 → 11-26. The
   deepseek lanes are the plain catalogue entry with a model-level
   `provider.order` pin to cheap-cache hosts (since 2026-11-26; the `:floor` was
@@ -326,6 +329,82 @@ Full evidence note: `orchestrator-upgrade-2026-12-07.md`.
   1,177M cache-read/mo costs $3.5 at `ds-v4.1-flash`'s $0.003 but ≈$17.7 at
   minimax's $0.015 (models.dev, 2026-11-17). Cache read decides this lane.
 
+## The `go-peak` preset
+
+The same lanes as `opencode-go`, for the hours DeepSeek bills **2×**:
+`deepseek-v4.1-flash` and `deepseek-v4-pro` are the only two models in the Go
+catalogue with a `cost.multipliers` row — Mon–Fri 01:00–04:00 and 06:00–10:00
+**UTC**, i.e. 03:00–06:00 and 08:00–12:00 EET now, **04:00–07:00 and
+09:00–13:00 EEST** in summer. Everything else is flat.
+
+| Agent | Model | Variant | Why |
+| --- | --- | --- | --- |
+| orchestrator | `opencode-go/hy4-flash` | `high` | Leaves the peak clock at 0.61× of ds-flash's flat rate: **same cache-read rate ($0.003)**, about half the input (0.07 vs 0.15) and output (0.281 vs 0.6). 1M ctx, 65k out, vision, no context tier, `training: false` + ZDR, same $200 Go Plus limit. Ladder is `none\|high` — `max` is not valid. Released 2026-11-30, so the plan lane is on trial (see below). |
+| oracle | `opencode-go/deepseek-v4-pro` | `max` | Kept on DeepSeek: 9.4% of its turns are in-window, so the premium is **$0.32/mo**, and this is the lane where the model is the product. |
+| explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Unchanged — no peak row. |
+| designer | `opencode-go/minimax-m3.1-flash` | `medium` | Unchanged — no peak row. Its 0.015 cache read is also why it is *not* a plan-lane candidate. |
+| fixer | `opencode-go/hy4-flash` | `high` | Same swap as the orchestrator, for the same reason; its in-window burn is $1.7/mo. |
+
+Flat, not `extends`: the two swapped rows are the content, and `hy4-flash`'s
+`none\|high` ladder would reject the parent's `max` (the lesson that keeps
+`nomoney` and `openrouter` flat).
+
+### What the swap buys
+
+Priced at Go Plus rates from `session_message`, 30 days to 2026-12-09:
+
+| lane | turns | peak share | now | with `go-peak` | delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| orchestrator | 16,530 | 23.5% | $40.92 | $30.14 | −$10.78 |
+| fixer | 3,854 | 18.9% | $5.42 | $4.24 | −$1.18 |
+| oracle | 394 | 9.4% | $3.41 | $3.41 | — |
+| **total** | | | **$49.75** | **$37.77** | **≈−$12/mo** |
+
+That is ~6 points of the $200 flash limit, and around a fifth to a third of the
+~$54/mo fleet pace (meter and table still do not reconcile — read the shares).
+The share drifts with the working calendar: at the 35.1% measured on 12-07 the
+saving is ~$16/mo, so read the range as **$12–18/mo**. There is no cliff at the
+hour boundary — `hy4-flash` is cheaper than ds-flash's *off-peak* rate, so a
+session that starts at 11:50 and runs past 12:00 stays cheaper, not dearer.
+
+Per turn on the orchestrator's measured mix (6,849 in / 704 out+reasoning /
+184,808 cache):
+
+| model | in | cache | out | $/turn flat | in-window | peak row |
+| --- | ---: | ---: | ---: | ---: | ---: | :---: |
+| ds-v4.1-flash | 0.15 | **0.003** | 0.60 | 0.00200 | 0.00401 | yes |
+| **hy4-flash** | **0.07** | **0.003** | **0.281** | **0.00123** | **0.00123** | no |
+| mimo-v2.6-flash | 0.14 | 0.0028 | 0.28 | 0.00167 | 0.00167 | no |
+| gpt-6-luna | 0.10 | 0.01 | 0.50 | 0.00281 | 0.00281 | no |
+| longcat-2.5 | 0.30 | 0.006 | 1.20 | 0.00401 | 0.00401 | no |
+| minimax-m3.1-flash | 0.15 | 0.015 | 0.60 | 0.00422 | 0.00422 | no |
+
+`gpt-6-luna` and `claude-haiku-5-5` (0.00281 and the 100k tier) are convicted on
+this account. `longcat-2.5` and `minimax-m3.1-flash` price at ≈1.0× of the
+*peak* rate, so swapping to them saves nothing; `mimo-v2.6-flash` is the second
+choice ($9.1 vs $10.8) with no ladder at all.
+
+### Using it — two steps, because the preset binds the team
+
+`/preset` binds the **session's team**; a TUI session's selected model still
+wins for the primary agent (2026-12-07). So in the window:
+
+1. `/preset go-peak` — fixer, oracle, explorer, designer and `pencil`.
+2. Switch the session model to `opencode-go/hy4-flash` — the orchestrator is
+   73–88% of the two lanes' burn, so this is the step that matters.
+
+One-time, so step 2 runs at `high` rather than the model default: the picker's
+per-model entry `opencode-go/hy4-flash` → `high` in
+`~/.local/state/opencode/model.json` (the route that set `max` on 12-07).
+
+**Verified 2026-12-09:** the preset validates on one provider with every model
+available, and `opencode run --agent orchestrator -m
+opencode-go/hy4-flash#high` recorded `variant: high` with no error (24.5k in /
+3 out). **Not verified:** plan quality on a real morning task — do that before
+trusting the lane, and revert if the plan regresses. The host `plan` and `build`
+agents bill DeepSeek too (32% and 56% of their turns in-window) and are outside
+preset governance, so the saving is bounded by that.
+
 ## The `nomoney` preset
 
 Go-quota relief: the plan and designer lanes ride the Go subscription on its
@@ -515,11 +594,15 @@ its floor and its declaration is the one thing left to keep in sync.
 
 - **Go's peak windows are a second multiplier.** `deepseek-v4.1-flash` and
   `deepseek-v4-pro` bill **2×** Mon–Fri 01:00–04:00 and 06:00–10:00 UTC
-  (03:00–06:00 and 08:00–12:00 in Romania, EET). The limit is unchanged; the
-  same tokens consume it twice as fast. Measured share of orchestrator volume
-  inside the windows: ~20–28% — about **+$3/mo on a $200 allowance**. Every
-  projection in this file uses off-peak rates; treat them as a floor. These
-  two are the only models with a peak row; everything else is flat.
+  (03:00–06:00 and 08:00–12:00 EET; 04:00–07:00 and 09:00–13:00 EEST in
+  summer). The limit is unchanged; the same tokens consume it twice as fast.
+  The orchestrator's share inside the windows measured 23.5% over the 30 days
+  to 12-09 and 35.1% on 12-07 — a **$8–12/mo** premium on the $200 allowance,
+  so every projection in this file uses off-peak rates and treats them as a
+  floor. These two are the only models with a peak row; everything else is
+  flat. The in-window lever is `/preset go-peak` plus the `hy4-flash` session
+  model (§ The `go-peak` preset); scheduling long sessions outside the windows
+  stays the zero-risk alternative.
 - **A per-endpoint token rate limit throttles before any usage window.** GPT
   6 Luna's Go endpoint answered dense minutes with `429 "Token rate limit
   exceeded"` with barely any allowance burned — it surfaces as stalled turns
@@ -843,4 +926,23 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   tokens/turn (expect ~+220), retry/error counts, and re-delegation rate.
   Operational lever with no quality change: 35.1% of the lane's turns sit in the
   DeepSeek 2× window (03:00–06:00 and 08:00–12:00 EET) — scheduling long
-  sessions outside them is a bigger saving than the effort upgrade costs.
+  sessions outside them is a bigger saving than the effort upgrade costs, and
+  `go-peak` (2026-12-09) is the lever for a session that has to run inside it.
+- **2026-12-09 — `go-peak` preset added: `opencode-go` for the 2× window.**
+  The two `deepseek-v4.1-flash` lanes move to `hy4-flash @ high`; the oracle,
+  explorer and designer stay. At the 30-day mix to 12-09 (23.5% peak on the
+  orchestrator, 18.9% on the fixer) it saves **≈$12/mo**, ~6 points of the $200
+  flash limit; ≈$16/mo at the 35.1% share measured on 12-07. It is the
+  `lowmoney` idea (11-09) with both inputs changed: the measured premium is
+  now $8–12/mo rather than the +$3/mo that retired `lowmoney` on 11-13, and
+  `hy4-flash` — 0.61× of ds-flash on the lane's mix, the same $0.003 cache
+  read, no peak row, the same $200 limit, ZDR — did not exist then. Both steps
+  are needed: `/preset go-peak` binds the team, the session model switch
+  covers the orchestrator. Verified: the preset validates on one provider with
+  every model available; `opencode run --agent orchestrator -m
+  opencode-go/hy4-flash#high` recorded `variant: high` with no error (its
+  ladder is `none|high`, so a pinned `max` would have been rejected). Not
+  verified: plan quality on a real task — revert on regression, and if the
+  canary passes the bigger question is `hy4-flash` full-time ($20.4 vs $33.1
+  flat per 30 days on the plan lane), which would retire this preset rather
+  than keep it.
