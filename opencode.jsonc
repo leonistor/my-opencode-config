@@ -224,24 +224,9 @@
     }
   },
   "policies": [
-    // `cmux hooks opencode install` regenerates two V1-era plugin files whose
-    // default export reuses the id of the real V2 package at ./plugins/cmux, so
-    // every start reported "2 plugins failed: cmux.server". Upstream fixed the
-    // ids (cmux #20738 / PR #20819) but no release carries it yet: v0.65.2 and
-    // v0.65.2.2 both still write `id: "cmux.server"`. Denying the loose files
-    // keeps the package the only cmux.server however often cmux re-runs. Remove
-    // both rules once a release ships the distinct `cmux.feed` / `cmux.session`
-    // ids, because those files are the OpenCode 1.x integration.
-    {
-      "action": "plugin.use",
-      "resource": "/Users/leo/.config/opencode/plugins/cmux-feed.js",
-      "effect": "deny",
-    },
-    {
-      "action": "plugin.use",
-      "resource": "/Users/leo/.config/opencode/plugins/cmux-session.js",
-      "effect": "deny",
-    },
+    // The two V1-era loose plugin files were removed on 2026-12-09; the V2
+    // package at ./plugins/cmux is the only cmux integration. Re-running
+    // `cmux hooks opencode install` restores the V1 pair — delete them again.
     {
       "action": "provider.use",
       "resource": "github-copilot",
