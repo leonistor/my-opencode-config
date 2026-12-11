@@ -221,6 +221,20 @@
         },
         "disabled": true,
       },
+      // Exa: read-only search and page reader, keyless, ON by default. The two
+      // tools it exposes (web_search_exa, web_fetch_exa) reach what nothing
+      // else here can: faun.dev sits behind a Cloudflare managed challenge that
+      // 403s webfetch, curl and every bot UA, while web_fetch_exa returns the
+      // page as clean markdown (verified 2026-12-11 on two faun.dev pages).
+      // There is no domain filter on the keyless tier — find the URL with
+      // `websearch`, then fetch it. Two tools cost one catalog line in Code
+      // Mode, so it stays enabled; the endpoint is unauthenticated and shared,
+      // so treat it as best-effort, not a contract. Note the URL: `https://exa.ai`
+      // is the website and answers a POST with HTML, not MCP.
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp",
+      },
     }
   },
   "policies": [
