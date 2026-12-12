@@ -40,6 +40,14 @@ Rules that make it a measurement rather than an opinion:
   not evidence; read the artefact it produced.
 - **Confirmed = two lanes or a direct code read.** A single-lane finding stays a
   candidate until read, and the note says so in those words.
+- **Probes respect the provider boundary.** Read-only checks against a running
+  app are fine. Creating bookmarks, running ingest or re-enrichment against a
+  provider-configured daemon needs explicit consent — or a mocked daemon with
+  the provider disabled.
+- **Policy beats "stale".** Read the project's release policy before calling a
+  version string stale: public docs may track the published release while the
+  code is ahead, and examples may be illustrative. A claim true under that
+  policy is `TRUE (context)` with the policy cited — not a defect.
 
 ## Inputs a project must supply
 
@@ -54,11 +62,19 @@ Rules that make it a measurement rather than an opinion:
 5. **The source-of-truth precedence order** and the project's **vocabulary table**
    (canonical term → retired terms), if it has one.
 6. **The gate commands**, so counts in prose can be measured.
+7. **The lane-A model pick** — the owner names the model (a different family)
+   before any provider call starts. A general "review the docs" request is not
+   consent to spend; record the model in *The method, as run*.
 
 ## Running it
 
-1. Freeze the tree read-only and record the baseline: branch, commit, and the
-   output of every measured command.
+0. Land the prerequisites the blind lane must see — entry-path gaps, structure,
+   diagrams — and render-check diagrams first (`cookbook/diagrams.md`). These
+   edits are part of the measured tree; fix-pass edits happen after the lanes.
+1. Freeze the tree read-only and record the baseline: branch, HEAD,
+   `git status --short`, `git diff --stat`, and the output of every measured
+   command. If the tree is dirty, name the in-scope uncommitted changes in the
+   note; never describe the baseline as clean.
 2. Author writes their answers to the question set. Timestamp and set aside.
 3. Lane A runs in a separate session with a different model family, docs only.
 4. Lanes B and C run in parallel on disjoint files. Each returns a table, not
@@ -71,8 +87,10 @@ Rules that make it a measurement rather than an opinion:
    A forgotten delta makes no claim at all, so claim audits cannot find it. Re-run
    this **after** archiving a change that renamed anything.
 7. Reconcile: two lanes or a direct read → confirmed; single-lane → candidate;
-   anything unmeasured → `UNVERIFIED`.
-8. Read as a person, then write the note.
+   anything unmeasured → `UNVERIFIED`. A candidate refuted by a direct read is
+   recorded as dismissed, with the evidence — never silently dropped.
+8. Read as a person, then write the note with the pre-fix `file:line` values
+   captured at reconciliation; the tree may move after the fix pass.
 
 ## The note
 
@@ -112,4 +130,8 @@ order: **Status** (complete, read-only exploration) → **The brief**, verbatim 
 - Claiming coverage from claim audits: a gap makes no claim, so only the blind
   lane and the person-read find it.
 - Skipping the post-archive re-check, which is where a rename leaks into specs.
-- Writing the note before the fix pass, so line numbers no longer match the tree.
+- Renumbering findings after the fix pass, so the note no longer shows what the
+  review found.
+- Calling a version string stale without reading the release policy.
+- A probe that writes to a provider-configured daemon.
+- Treating a closed or empty review as a render pass.

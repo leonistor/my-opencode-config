@@ -67,6 +67,8 @@ deliberately not the default.
 - In Plannotator, open the markdown and switch to rendered view. Unrenderable
   source silently falls back to the plain fence, so a fence that stays a fence
   means a syntax error, not a renderer problem.
+- An empty or closed review is not a render pass: it is "no annotation". Record
+  the diagram as pending and verify another way (GitHub preview or `mmdc`).
 - With a local CLI, a successful `mmdc` run is the syntax check; compare the
   rendered picture against the relationship the prose claims.
 - Evidence, not copied detail:
