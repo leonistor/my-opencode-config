@@ -20,6 +20,23 @@ that have already cost time.
 | [kaneo](kaneo.md) | The project board from any session: ticket keys, workspace table, per-session enable, its context cost | Setup + per-session enable |
 | [diagrams](diagrams.md) | Text diagrams that render in GitHub and Plannotator, with agent-readable source | Procedure (authoring + render check) |
 
+## Kickoff prompts
+
+One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its recipe as the source of truth, marks the placeholders to fill, and ends with the default hold on commits. They are not auto-injected: open the one you need and paste it into a new session.
+
+| Recipe | Kickoff prompt |
+| --- | --- |
+| [agentation-vite](agentation-vite.md) | [prompts/agentation-vite.md](prompts/agentation-vite.md) |
+| [astro-caret-store-kickstart](astro-caret-store-kickstart.md) | [prompts/astro-caret-store-kickstart.md](prompts/astro-caret-store-kickstart.md) |
+| [openpencil-design](openpencil-design.md) | [prompts/openpencil-design.md](prompts/openpencil-design.md) |
+| [openspec-roadmap-sync](openspec-roadmap-sync.md) | [prompts/openspec-roadmap-sync.md](prompts/openspec-roadmap-sync.md) |
+| [adversarial-docs-review](adversarial-docs-review.md) | [prompts/adversarial-docs-review.md](prompts/adversarial-docs-review.md) |
+| [vocabulary-standardization](vocabulary-standardization.md) | [prompts/vocabulary-standardization.md](prompts/vocabulary-standardization.md) |
+| [web-capture](web-capture.md) | [prompts/web-capture.md](prompts/web-capture.md) |
+| [project-skills](project-skills.md) | [prompts/project-skills.md](prompts/project-skills.md) |
+| [kaneo](kaneo.md) | [prompts/kaneo.md](prompts/kaneo.md) |
+| [diagrams](diagrams.md) | [prompts/diagrams.md](prompts/diagrams.md) |
+
 ## How a recipe is written
 
 Every recipe has the same anatomy, so one can be read in two minutes:
