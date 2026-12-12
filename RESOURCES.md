@@ -107,10 +107,11 @@ dependency, so the CPU loop could not have come from it.
 
 ### `ctx` (ctx.rs) — history search across agents, indexing on a schedule
 
-https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.6.0**
-(installed 2026-12-03; `ctx upgrade check` reports it the latest stable release) with the skill in
+https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.7.0**
+(upgraded 2026-12-12; `ctx upgrade check` reports it the latest stable release) with the skill in
 `~/.agents/skills/ctx`. Tantivy lexical search over OpenCode, Continue, Zed and Claude histories,
-optional local-E5 semantic; no LLM cost. Meant to replace the frozen `opencode-history-search-v2`.
+optional local-E5 semantic; no LLM cost. Replaced the frozen `opencode-history-search-v2`
+(retired 2026-12-12).
 
 **Re-checked 2026-12-06 — both 2.4.1 blockers are gone.** The V1→V2 in-place migration that 2.4.1
 rejected as an ambiguous message-schema family now imports cleanly, and the
@@ -146,10 +147,9 @@ Catch up on demand with `ctx import --incremental`; read only the published gene
 to search, so it is its own decision. `[sources] automatic = false` keeps only named roots if a whole
 provider route ever needs to go.
 
-**Open item:** the plugin workaround below is still in place. Its old watch trigger — "drop it when a
-ctx release fixes the import" — has fired, so retiring `opencode-history-search-v2` and its
-`~/Library/Application Support/opencode/opencode.db` symlink is now a cleanup decision, not a
-blocker: ctx indexes OpenCode independently of both.
+**Retired 2026-12-12:** the frozen `opencode-history-search-v2` plugin entry and its
+`~/Library/Application Support/opencode/opencode.db` symlink are gone. The old watch trigger — "drop
+it when a ctx release fixes the import" — fired, and ctx indexes OpenCode independently of both.
 
 ### MCP route: Basic Memory
 

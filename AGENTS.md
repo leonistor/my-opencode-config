@@ -35,10 +35,11 @@ Standing preferences for projects I own.
   part of the scaffolding unless I opt that project out. Existing repos keep what they have — add
   OpenSpec to one only when I ask. Where `openspec/` exists, use it for change proposals and
   decisions that matter — never a scratch file.
-  - **OpenSpec 2.x (this machine: 2.3.0).** The root holds `openspec/config.yaml` (schema,
-    project `context:`, per-artifact `rules:`, `operations.<op>.guidance:`) and `openspec/specs/` +
-    `openspec/changes/`. There is no `project.md` any more: context that an agent could not infer
-    from the code goes under `context:` in `config.yaml`.
+  - **OpenSpec 2.x (this machine: 2.4.0).** The root holds `openspec/config.yaml` (schema,
+    project `context:`, per-artifact `rules:`, `operations.<op>.guidance:`, and — since 2.3/2.4 —
+    `lifecycle:` actions and linked `presets:`) and `openspec/specs/` + `openspec/changes/`.
+    There is no `project.md` any more: context that an agent could not infer from the code goes
+    under `context:` in `config.yaml`.
   - **The workflow is artifact-driven and skill-led.** Start with `openspec new change <name>`,
     then `openspec status --change <name> --json` for what is left to author; the global
     `openspec-*` skills (`new-change`, `continue-change`, `ff-change`, `apply-change`,
@@ -100,11 +101,13 @@ Standing preferences for projects I own.
 ## Cookbook
 
 `/Users/leo/.config/opencode/cookbook/README.md` indexes recipes for agentic tools
-and workflows — agentation in a Vite app, OpenPencil wireframes vs full design,
-OpenSpec roadmap/status sync, adversarial docs review, vocabulary standardisation,
-web capture, per-project skill installs. When a task matches a recipe, read it
-before acting. A recipe that keeps being needed unprompted gets a thin global skill
-pointing at it, never a second copy of the text.
+and workflows — setup and procedure for agentation in a Vite app, OpenPencil
+wireframes vs full design, OpenSpec roadmap/status sync, adversarial docs review,
+vocabulary standardisation, Mermaid diagrams, web capture, per-project skill
+installs, and a few project kickstarts. The README table is the full list; when a
+task matches a recipe, read it before acting. A recipe that keeps being needed
+unprompted gets a thin global skill pointing at it, never a second copy of the
+text.
 
 ## Change / edit mode
 
@@ -169,16 +172,17 @@ fast tool silently returns nothing.
 
 ## Workarounds
 
-One thing in this config exists only to work around an upstream bug, with a clear removal trigger.
+`opencode-pty` is the entry here that exists only to work around upstream bugs, with a clear removal trigger.
 
-### opencode-pty — the local wrapper registers the tools
+### opencode-pty — the local wrapper registers the tools and the notifier
 
-`plugins/opencode-pty/` is a local plugin *package*, not a plain re-export. Two upstream bugs force it:
+`plugins/opencode-pty/` is a local plugin *package*, not a plain re-export. Three upstream gaps force it:
 
 - The `opencode-pty/v2` subpath spec cannot be installed from `opencode.jsonc` (npm reads it as the git shorthand `github:opencode-pty/v2`) — opencode-pty issue #85.
 - `opencode-pty@0.4.0`'s V2 setup registers its commands but not its tools, so `pty_spawn`/`pty_write`/`pty_read`/`pty_list`/`pty_kill` are silently missing — issue #86; the fix, PR #61, is on `main` only.
+- `opencode-pty@0.4.0`'s V2 adapter wires no exit notifier, so `notifyOnExit: true` silently never sends `<pty_exited>` — issue #90. PR #61's notifier is on `main` but its message id fails V2's `msg_` validation until PR #89 lands; the wrapper supplies a valid id.
 
-`index.ts` keeps the package's `setup` and adds `ctx.tool.transform(...)` for the five tools, mirroring upstream `registerV2Tools`. When a release ships the fix (0.4.1+ with PR #84's dual-mode default export): delete the tool-registration block, and keep the wrapper until the subpath spec installs too.
+`index.ts` keeps the package's `setup`, adds `ctx.tool.transform(...)` for the five tools (mirroring upstream `registerV2Tools`), and installs a V2 session notifier. Remove the wrapper when a release contains #84 (or #88, which adopts it) and #89; #61 is already on `main`. Until PR #88, the V2 path wires no permission authorizer, so `pty_spawn`/`pty_write` bypass `permission.bash` deny/ask rules — treat a pty command as already approved.
 
 cmux is a supported integration, not a workaround, and it is currently **not installed** (checked
 2026-11-24). The command is `cmux hooks opencode install` — `cmux agent hook install` does not exist
@@ -249,7 +253,7 @@ In a `:::question` block, keep the choices in their natural order and never move
 
 ## Plannotator: my intent (2026-11-03)
 
-The managed block above is upstream's and is rewritten as releases land (v1 → v9 in a month).
+The managed block above is upstream's and is rewritten as releases land.
 This section is mine and outlives it — where the two differ, this one wins.
 
 - **A decision is a choice between artefacts, paths, scopes, layouts, languages, dependencies,
@@ -260,8 +264,14 @@ This section is mine and outlives it — where the two differ, this one wins.
   points for me to answer or correct — go through the `plannotator` tool first (`last` for the
   message being written, `annotate` for a file on disk) and the turn ends there. I comment on the
   text; the chat keeps the one-line pointer and status.
+- **A plan I ask for can be an Inbox card.** When I ask you to plan first or wait for my go-ahead,
+  the full plan goes as an attachment with its 3–7 steps on top (`plannotator_inbox` plan syntax);
+  Start / Send back is my answer. Native plan mode's `submit_plan` review stays the default.
 - **An attachment is evidence, never the place the question lives.** Hand over finished work with
   the ask as a `:::question` in the message body; pictures go inline where you write about them.
+- **A file sent for approval is the one exception to “an attachment is evidence”.** Use the
+  `approval` field only when I asked to approve that file before you go on; Approve / Send Feedback
+  is the reply, not a separate question.
 - **At most four questions per message** (the tool allows about eight). More than that is two sends.
 - **A 👍 is "read it", never an instruction.** It never authorises a commit, push, delete, deploy or
   publish; an action still pending gets one line, in the same thread, and waits for words.
@@ -325,8 +335,7 @@ up and testing it for a brainstorm session; they apply whatever host you are on.
   If `plannotator_inbox` is not in your tool list, this host is not wired for it — report it and run
   the recipe under "send protocol + wiring self-check" below; never go without silently.
 - **The managed block is the CLI's, not the plugin's.** `plannotator` writes it at Inbox start and
-  brings an untouched earlier block up to the current version; the text went v1 → v9 in a month
-  (v9 current, 2026-11-24).
+  brings an untouched earlier block up to the current version.
   A block edited by hand is pinned and never refreshed, so house rules go below the markers.
 - **`wait_for_reply` is gone (0.28.46+).** `plannotator_inbox` answers `action_removed`; a reply
   arrives by itself once the session is idle, and a missed one is read back with `read_thread`.
@@ -342,6 +351,8 @@ up and testing it for a brainstorm session; they apply whatever host you are on.
 - **A look or colour choice needs a rendered preview.** A card asking the person to compare values
   ("hsl(210 40% 12%)") is not answerable. Render small screenshots or an HTML mock and put the
   picture inside each choice; a card that asks for a value is not a preview.
+- **Add PRs the thread owns.** Pass `pulls` when the work has a pull request, so its live state
+  shows on the thread row.
 
 ## Plannotator: send protocol + wiring self-check (2026-10-27)
 

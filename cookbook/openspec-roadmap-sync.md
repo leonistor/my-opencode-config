@@ -77,7 +77,10 @@ Nothing is automatic today: no CI, no Makefile target, no git hook calls the
 generator; the trigger is a person or agent running the command, plus three
 advisory texts (`AGENTS.md` "the report and the seal", `openspec/config.yaml`
 `operations.archive.guidance`, and a `tasks.md` item inside each change). OpenSpec
-has no post-archive hook.
+2.3+ has a `change.archive.completed` lifecycle hook, but it is an agent
+instruction, not event delivery: a direct `openspec archive` runs nothing, and
+OpenSpec does not enforce the result. The pre-commit guard below remains the only
+enforcement.
 
 The smallest credible automation is a **pre-commit guard**, not a scheduled
 generator:

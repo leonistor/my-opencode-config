@@ -126,9 +126,9 @@ and a `memory` tool. Data: `~/.opencode-mem/data`; tuning: `opencode-mem.jsonc`
 lane). `autoUpdate` is on, so a version bump is worth a look at its config.
 
 `AGENTS.md` stays the authority — memory is recall, not a second source of truth —
-and automatic capture deserves a periodic audit. Frozen `opencode-history-search`
-still answers "what did we decide in that old session"; `ctx` is meant to replace
-it, still blocked upstream. Details: `RESOURCES.md` § Agent memory.
+and automatic capture deserves a periodic audit. `ctx` 2.7.0 answers "what did we
+decide in that old session"; the frozen `opencode-history-search-v2` plugin and
+its DB symlink were retired on 2026-12-12. Details: `RESOURCES.md` § Agent memory.
 
 ## Plannotator
 
