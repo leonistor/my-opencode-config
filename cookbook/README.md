@@ -10,6 +10,7 @@ that have already cost time.
 | Recipe | Problem it solves | Kind |
 | --- | --- | --- |
 | [agentation-vite](agentation-vite.md) | In-page annotation that reaches the agent, per session | Setup + per-session enable |
+| [astro-caret-store-kickstart](astro-caret-store-kickstart.md) | New Astro + CaretCMS store from the zeno conventions, with shared upstream sources | Procedure (scaffold + kickstart check) |
 | [openpencil-design](openpencil-design.md) | Wireframes and full design from one editor, without the wrong tool surface | Setup + decision layer |
 | [openspec-roadmap-sync](openspec-roadmap-sync.md) | A roadmap/status view that follows the change state instead of drifting | Procedure (generated artefact) |
 | [adversarial-docs-review](adversarial-docs-review.md) | Docs that claim more than the code does, found and fixed with evidence | Procedure (review pass) |
