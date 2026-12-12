@@ -333,6 +333,16 @@ up and testing it for a brainstorm session; they apply whatever host you are on.
   `supersedes` withdraws questions that no longer apply; `resolve_message` archives a thread only
   when nothing in it is left to read or answer.
 
+## Plannotator: Inbox operating notes (2026-12)
+
+- **A thread the person cannot see is a thread that does not exist.** If they report "No threads
+  match" for a thread that exists server-side, start a fresh thread with a new name and archive the
+  old one with `resolve_message` + `moved_to` so its open question points at the replacement; add
+  one line in the chat naming the new thread.
+- **A look or colour choice needs a rendered preview.** A card asking the person to compare values
+  ("hsl(210 40% 12%)") is not answerable. Render small screenshots or an HTML mock and put the
+  picture inside each choice; a card that asks for a value is not a preview.
+
 ## Plannotator: send protocol + wiring self-check (2026-10-27)
 
 How every session on this machine uses the Inbox. The plugin's injected line says when; this says how.
