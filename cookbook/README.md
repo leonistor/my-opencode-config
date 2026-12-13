@@ -10,7 +10,7 @@ that have already cost time.
 | Recipe | Problem it solves | Kind |
 | --- | --- | --- |
 | [agentation-vite](agentation-vite.md) | In-page annotation that reaches the agent, per session | Setup + per-session enable |
-| [astro-caret-store-kickstart](astro-caret-store-kickstart.md) | New Astro + CaretCMS store from the zeno conventions, with shared upstream sources | Procedure (scaffold + kickstart check) |
+| [siterr-site-kickstart](siterr-site-kickstart.md) | A new site from the siterr scaffold: structured intake, layer composition, realm presets | Procedure (intake + render + gate) |
 | [openpencil-design](openpencil-design.md) | Wireframes and full design from one editor, without the wrong tool surface | Setup + decision layer |
 | [openspec-roadmap-sync](openspec-roadmap-sync.md) | A roadmap/status view that follows the change state instead of drifting | Procedure (generated artefact) |
 | [adversarial-docs-review](adversarial-docs-review.md) | Docs that claim more than the code does, found and fixed with evidence | Procedure (review pass) |
@@ -27,7 +27,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | Recipe | Kickoff prompt |
 | --- | --- |
 | [agentation-vite](agentation-vite.md) | [prompts/agentation-vite.md](prompts/agentation-vite.md) |
-| [astro-caret-store-kickstart](astro-caret-store-kickstart.md) | [prompts/astro-caret-store-kickstart.md](prompts/astro-caret-store-kickstart.md) |
+| [siterr-site-kickstart](siterr-site-kickstart.md) | [prompts/siterr-site-kickstart.md](prompts/siterr-site-kickstart.md) |
 | [openpencil-design](openpencil-design.md) | [prompts/openpencil-design.md](prompts/openpencil-design.md) |
 | [openspec-roadmap-sync](openspec-roadmap-sync.md) | [prompts/openspec-roadmap-sync.md](prompts/openspec-roadmap-sync.md) |
 | [adversarial-docs-review](adversarial-docs-review.md) | [prompts/adversarial-docs-review.md](prompts/adversarial-docs-review.md) |
