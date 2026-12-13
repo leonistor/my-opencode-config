@@ -174,6 +174,15 @@
           "OPENPENCIL_MCP_DISABLED_TOOLS": "activate_document,add_comment,analyze_clusters,analyze_colors,analyze_overlaps,analyze_spacing,analyze_typography,apply_patch,bind_variable,boolean,close_document,combine_as_variants,create_collection,create_slice,create_slides,create_slot,create_spec,create_variable,create_vector,delete_collection,delete_variable,diff_nodes,diff_pixels,edit_spec,export_code,export_component_map,export_design_tokens,export_pdf,export_svg,expose_instance_swap,flatten_nodes,generate_image,generate_vector,get_ancestors,get_authoring_reference,get_behaviour,get_bindings,get_codegen_prompt,get_collection,get_deck,get_document_info,get_font_status,get_icons,get_path,get_selection,get_settings,get_spec,get_variable,get_variable_modes,get_viewport,import_design_tokens,import_mermaid,import_svg,insert_icon,insert_library_component,lint_fix,list_available_fonts,list_collections,list_comments,list_libraries,list_statuses,list_variables,move_slides,preview_patch,replace_node,reply_to_comment,resolve_comment,search_icons,search_stock_photos,search_web,set_animations,set_behaviour,set_blend_mode,set_effects,set_font,set_image_fill,set_listing_role,set_path,set_radius,set_selection,set_slides,set_spec,set_status,set_text,set_variable,set_variable_mode,set_viewport,transform_path,update_settings,zoom_to_fit"
         }
       },
+      // freeicon: icon and illustration search for template work (Iconify, Wikimedia, Openverse,
+      // CC0 museum art). Keyless; one source per project so a template does not mix styles.
+      // Shipped OFF like open-pencil — it downloads assets into the workspace, so it is enabled per
+      // session with /mcps. Pinned because it writes files.
+      "freeicon": {
+        "type": "local",
+        "disabled": true,
+        "command": ["npx", "-y", "freeicon-mcp@0.1.4"],
+      },
       // Kaneo: the project board at https://board.parsedw.ink, self-hosted on
       // server.parsedw.ink (servers repo: docs/runbooks/board.md). It replaced
       // kanzo on 2026-12-06. Kaneo ships its own Streamable HTTP MCP endpoint, so
