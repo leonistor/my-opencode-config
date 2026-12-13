@@ -35,6 +35,31 @@ scripts, and an HTTP endpoint for a statusline.
   opencode-go, no OpenRouter**. Plugin-only (`/mystatus`), no standalone CLI, stale (last push
   2026-01-20). Not a fit.
 
+## Model selection — oracle lane (2026-12-13)
+
+**Decision:** the oracle runs `opencode-go/kimi-k3.1-pro @ high` on Go Plus; `go-peak`
+keeps the same oracle. No new subscription.
+
+- The previous oracle, `deepseek-v4-pro`, is the **April 2026** release; the orchestrator is
+  on October `deepseek-v4.1-flash`. On GPQA Diamond the April V4 Pro measures 53–75 across
+  provider endpoints vs 91–92 for V4.1 Flash; the nearest AA v5.0.2 composite is 23.1 vs
+  32.4. That matches the reported depth gap.
+- At the last-7-day pace (190 turns, ~814/month) Kimi costs ~$30/mo, **25% of its $120
+  Go Plus limit** (~+13 points of the shared monthly allowance). The live meter on 12-13
+  was 5h 0% / weekly 28% / monthly 26%.
+- **Gemini 4 Argon** is the best Go model (50.5 AA) but was rejected at **82% of its
+  $60 limit**; **MiniMax M4** (46.7 AA, 16%) is the quota-cheaper fallback.
+- Subscription routes compared: **ChatGPT Plus $20** (GPT-6.1 Sol, 54.7 AA, published
+  15–160 msgs/5h, native sign-in) was the best subscription balance; **Claude Pro $20**
+  (Opus 5.5, 59.1 AA) the higher ceiling but no published quota; **Copilot Pro $10**
+  ($15 credits) covers only 20–40% of the lane; **Google AI Pro** is not supported
+  (AI Ultra only); **Meta** has no usable subscription API.
+- Full comparison, costs, quota math and wiring: `oracle-model-options-2026-12-13.md`.
+
+**Peak windows:** DeepSeek bills 2× Mon–Fri 01:00–04:00 and 06:00–10:00 UTC
+(03:00–06:00 and 08:00–12:00 EET). `go-peak` moves orchestrator/fixer to `hy4-flash`;
+the oracle is Kimi in both presets.
+
 ## External tools
 
 - https://basemind.ai/start/installation/ — if basemind is a no-go:

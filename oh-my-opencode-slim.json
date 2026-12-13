@@ -16,8 +16,8 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/deepseek-v4-pro",
-        "variant": "max",
+        "model": "opencode-go/kimi-k3.1-pro",
+        "variant": "high",
         "skills": [
           "simplify"
         ],
@@ -59,8 +59,8 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/deepseek-v4-pro",
-        "variant": "max",
+        "model": "opencode-go/kimi-k3.1-pro",
+        "variant": "high",
         "skills": [
           "simplify"
         ],
