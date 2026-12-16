@@ -10,6 +10,10 @@ deliberately not the default.
 - **Use** when a doc, plan or Inbox message needs a structure diagram — flow,
   sequence, state, ER, timeline — that humans read as a picture and agents must
   read or edit as text.
+- **Use** for an architecture overview of an existing **Python or TS/TSX repo with
+  real module structure** — start from the optional ArchiLens draft (see "Repo
+  overview" below). Skip it for Astro/MDX-only sites, single-module repos or
+  flat script folders where it draws no useful arrows.
 - **Do not use** for pixel-perfect design, wireframes or finished prototypes
   (`@pencil` / `@designer` own those); for spatial or byte-layout content where
   position carries meaning (plain ASCII is cheaper); or when pinned comments on
@@ -58,6 +62,36 @@ deliberately not the default.
    `plannotator_inbox send_message` and `attachments: ["path/to/diagram.mmd"]`.
 4. Commit the source. Do not commit a generated SVG/PNG as the sole artefact.
 
+## Repo overview (optional — ArchiLens)
+
+For an existing Python or TS/TSX codebase, a local static pass beats drawing boxes
+from memory. ArchiLens (0.19.1, tested 2026-12-16) parses imports with Tree-sitter
+and emits C4-ish Mermaid: L0 system context, L1 modules, L2 per-module components.
+No key, no config, no install:
+
+```sh
+uvx archilens analyze --repo . --no-ai -o out --format mermaid
+```
+
+- `out/L1_module_architecture.md` is the overview; `out/L2_<module>_components.md`
+  drills into one module; `out/L0_system_context.md` lists external systems found
+  from third-party imports (e.g. S3 from an AWS SDK import). `--no-ai` leaves L3
+  process flows empty — the static levels are what this recipe uses.
+- `archilens init` (which writes `.archilens.yml` for capabilities, rules and CI)
+  is not needed for a diagram; skip it unless the project already has one.
+- **Scope:** good on Python packages and TS/TSX monorepos (`argus-forge`,
+  `grimoire`, `docs-conta`, `remindit`). It does **not** parse `.astro` or `.mdx`,
+  so Astro sites lose their pages and components; dozens of flat root Python
+  scripts collapse into one `Root` box at L1 (drill into `L2_root_components.md`,
+  `--module <name>`, or point `--repo` at one package); a single-module repo is
+  one box.
+  Tracked `.agents` / examples folders can appear as a module — trim them.
+- Take the useful part into the loop above: curate one ` ```mermaid ` fence,
+  render-check it, and commit the source — not the whole `out/` folder.
+- Upstream: `https://github.com/saurabh-oss/archilens` (single-maintainer 0.x; its
+  site footer says MIT while its `LICENSE` is Apache-2.0). Treat the output as a
+  draft to verify, never as the architecture of record.
+
 ## Verification
 
 - GitHub's Mermaid version is pinned by GitHub and may lag the current release:
@@ -89,6 +123,9 @@ deliberately not the default.
   in Plannotator only. Do not promise a GitHub-rendered picture for them.
 - **Limits:** source caps around 50k characters and ~500 edges (v12 defaults);
   very large diagrams fail to render.
+- **ArchiLens blind spots:** `.astro` and `.mdx` files are not parsed; a flat
+  Python root collapses to one module at L1; `--no-ai` produces no L3 flows.
+  Never read an omitted node as "unused" — check the source or the L2 detail.
 - **Inbox skew:** `plannotator inbox status --json` shows the serving and CLI
   versions; restart the Inbox after a CLI update so new cards use current code.
 
@@ -97,3 +134,5 @@ deliberately not the default.
 - Which diagram types the project uses most (flowchart, sequence, ER, state).
 - Inline fences versus shared `.mmd` files — and the directory for the latter.
 - Whether the optional syntax skill is worth installing in that project.
+- Whether the project uses the optional ArchiLens repo-overview step (Python/TS
+  repos with real module structure only).
