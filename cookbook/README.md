@@ -19,6 +19,7 @@ that have already cost time.
 | [kaneo](kaneo.md) | The project board from any session: ticket keys, workspace table, per-session enable, its context cost | Setup + per-session enable |
 | [diagrams](diagrams.md) | Text diagrams that render in GitHub and Plannotator, with agent-readable source | Procedure (authoring + render check) |
 | [measure-mcps-cost](measure-mcps-cost.md) | What each OpenCode MCP costs in model context, project-local servers included | Procedure (measured cost) |
+| [zennotes](zennotes.md) | A project's vault folder, its ideas/todos kanbans, and the MCP cost before connecting | Setup (project enrollment) + procedure |
 
 ## Kickoff prompts
 
@@ -36,6 +37,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | [kaneo](kaneo.md) | [prompts/kaneo.md](prompts/kaneo.md) |
 | [diagrams](diagrams.md) | [prompts/diagrams.md](prompts/diagrams.md) |
 | [measure-mcps-cost](measure-mcps-cost.md) | [prompts/measure-mcps-cost.md](prompts/measure-mcps-cost.md) |
+| [zennotes](zennotes.md) | [prompts/zennotes.md](prompts/zennotes.md) |
 
 ## How a recipe is written
 
