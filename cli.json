@@ -18,7 +18,7 @@
     "paste": "full"
   },
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": false,
     "thinking": "hide",
     "verbosity": "medium",
