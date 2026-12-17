@@ -207,6 +207,23 @@
         "type": "remote",
         "url": "https://mcp.exa.ai/mcp",
       },
+      // ZenNotes: the local vault MCP (Electron app's mcp.js). Shipped OFF by
+      // default: its server instructions are unusually heavy — 16,043 chars
+      // raw, emitted as a 17,600-char block in `mcp-guidance` = ~4,400 tokens
+      // in every session that may use it (measured 2026-12-17). Its 52 tools
+      // stay behind Code Mode (~8.9k more tokens only at `codemode: false`).
+      // Opt in per session with /mcps -> zennotes -> connect.
+      "zennotes": {
+        "type": "local",
+        "command": [
+          "/Applications/ZenNotes.app/Contents/MacOS/ZenNotes",
+          "/Applications/ZenNotes.app/Contents/Resources/app.asar/out/main/mcp.js",
+        ],
+        "environment": {
+          "ELECTRON_RUN_AS_NODE": "1",
+        },
+        "disabled": true,
+      },
     }
   },
   "policies": [
