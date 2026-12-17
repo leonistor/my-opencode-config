@@ -224,8 +224,17 @@
   },
   "policies": [
     // The two V1-era loose plugin files were removed on 2026-12-09; the V2
-    // package at ./plugins/cmux is the only cmux integration. Re-running
-    // `cmux hooks opencode install` restores the V1 pair — delete them again.
+    // package at ./plugins/cmux is the only cmux integration. cmux 2.0.0 now
+    // writes a different loose file, cmux-tui-journal.js, with a V1 export
+    // shape that OpenCode 2.5.1 rejects (`{ id, effect }` / `{ id, setup }`
+    // required). Deny it by exact path so the supervisor skips it instead of
+    // erroring on every reload. cmux owns/rewrites the file, so this policy is
+    // the durable fix; cmux.server (server+tui) stays active.
+    {
+      "action": "plugin.use",
+      "resource": "/Users/leo/.config/opencode/plugins/cmux-tui-journal.js",
+      "effect": "deny",
+    },
     {
       "action": "provider.use",
       "resource": "github-copilot",
