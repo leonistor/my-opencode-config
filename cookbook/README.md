@@ -18,6 +18,7 @@ that have already cost time.
 | [project-skills](project-skills.md) | A stack skill one project needs, without paying for it in every session | Procedure (catalog + install) |
 | [kaneo](kaneo.md) | The project board from any session: ticket keys, workspace table, per-session enable, its context cost | Setup + per-session enable |
 | [diagrams](diagrams.md) | Text diagrams that render in GitHub and Plannotator, with agent-readable source | Procedure (authoring + render check) |
+| [measure-mcps-cost](measure-mcps-cost.md) | What each OpenCode MCP costs in model context, project-local servers included | Procedure (measured cost) |
 
 ## Kickoff prompts
 
@@ -34,6 +35,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | [project-skills](project-skills.md) | [prompts/project-skills.md](prompts/project-skills.md) |
 | [kaneo](kaneo.md) | [prompts/kaneo.md](prompts/kaneo.md) |
 | [diagrams](diagrams.md) | [prompts/diagrams.md](prompts/diagrams.md) |
+| [measure-mcps-cost](measure-mcps-cost.md) | [prompts/measure-mcps-cost.md](prompts/measure-mcps-cost.md) |
 
 ## How a recipe is written
 

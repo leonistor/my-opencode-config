@@ -45,10 +45,12 @@ The MCP entry lives in `~/.config/opencode/opencode.jsonc` under `mcp.servers.ka
    in `~/work/argus-forge` knows nothing about ARGUS — kanzo used to infer the project from
    `cwd`'s git remote, Kaneo does not. Name the target.
 
-Context cost: 42 tools, and Code Mode is on by default, so the catalog carries **one line**
-(`kaneo (42 tools, none shown)`, ~10–15 tokens) and a `search` for a tool or two costs
-~300–600 tokens. Setting `"codemode": false` would put the whole catalog in every session at
-roughly 7–8k tokens; do not, unless a workflow needs the bare `kaneo_<tool>` names.
+Context cost: 42 tools, and Code Mode is on by default, so a connected session carries only
+a namespace catalog line (`- kaneo`, ~2–4 tokens) and no tool schemas; a `search` for a tool
+or two costs ~300–600 tokens. Setting `"codemode": false` would expose all 42 schemas in
+every session at roughly 7–8k tokens (estimate while auth-gated); do not, unless a workflow
+needs the bare `kaneo_<tool>` names. The static probe cannot measure it while the server is
+disconnected — see `measure-mcps-cost.md`.
 
 ## The loop
 
