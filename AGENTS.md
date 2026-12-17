@@ -184,29 +184,15 @@ fast tool silently returns nothing.
 
 `index.ts` keeps the package's `setup`, adds `ctx.tool.transform(...)` for the five tools (mirroring upstream `registerV2Tools`), and installs a V2 session notifier. Remove the wrapper when a release contains #84 (or #88, which adopts it) and #89; #61 is already on `main`. Until PR #88, the V2 path wires no permission authorizer, so `pty_spawn`/`pty_write` bypass `permission.bash` deny/ask rules — treat a pty command as already approved.
 
-cmux is a supported integration, not a workaround, and it is currently **not installed** (checked
-2026-11-24). The command is `cmux hooks opencode install` — `cmux agent hook install` does not exist
-in 0.65.x, and nothing named `cmux-tui-journal.js` is written by any version seen here. The install
-generates two auto-discovered files in `plugins/`: `cmux-session.js` (session lifecycle → cmux's
-restorable session store) and `cmux-feed.js` (Feed approvals). Both return early unless
-`CMUX_SURFACE_ID` is set and honour `CMUX_OPENCODE_HOOKS_DISABLED=1`, so they cost nothing outside a
-cmux terminal and need no `plugins[]` entry in `opencode.jsonc`.
+cmux has **no OpenCode plugin integration** (checked 2026-12-17). `cmux hooks opencode install` was
+removed in cmux 2.0, and cmux.com/next/docs mentions neither plugins nor hooks. The old `plugins/cmux/`
+bridge and the cmux-written `cmux-tui-journal.js` were removed from this config the same day; do not
+re-add them. cmux 2.0 treats OpenCode as a harness it launches (`cmux setup harness`), not as a plugin
+inside OpenCode, so notification attribution relies on cmux's own terminal watching.
 
-- Re-run `cmux hooks opencode install --yes` after every cmux upgrade. There is no status or verify
-  command; the generated files carry a marker and cmux upgrades them in place. `--project` writes
-  `.opencode/plugins/cmux-feed.js` for a project-scoped Feed only. `cmux --version` is the check that
-  an upgrade happened at all: the appcast shipped with v0.65.2.2 (the emSign certificate fix) still
-  lists 0.65.2, so Sparkle reports "up to date" while that patch waits for a manual DMG or
-  `brew upgrade --cask cmux` (checked 2026-11-24).
-- Uninstall: `cmux hooks opencode uninstall` (`--project` for the project scope). The session store
-  at `~/.cmuxterm/opencode-hook-sessions.json` survives an uninstall.
-- What it buys: cmux attributes an OpenCode session to its workspace, so notifications read
-  `Completed in <workspace>`, a click lands on the right pane, Feed approvals arrive and the session
-  is restorable after a relaunch. Status alone is not hook-driven: with no hooks installed, cmux
-  still logs `program_status.changed` per OpenCode session (`ses_…`, `working`/`idle`) by watching
-  the terminal — 2,372 session events since 2026-10-30, latest 2026-11-24. Because plugins load when
-  the `opencode serve --service` host starts, an install only reaches running sessions after a host
-  restart.
+Two cmux CLIs coexist here: the Homebrew cask app is 2.0.0 (Sparkle auto-updated past its 0.65.2.2
+receipt), while `cmux` on PATH is a separate 0.1.0 cmux-next CLI at `~/.cmux/bin/cmux`. Neither has a
+`hooks` command. Homebrew's `ccmux` (epilande/tap) is an unrelated tmux session monitor.
 
 ## Skills - Knowledge Injection
 

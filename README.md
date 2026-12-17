@@ -37,7 +37,7 @@ setup, verification and the traps already met. Index and writing conventions:
 | `commands/` | Slash commands |
 | `skills/` | Skills available in every project |
 | `cookbook/` | Recipes for tools and workflows |
-| `plugins/` | Local plugins: the pty wrapper, and cmux hooks once installed |
+| `plugins/` | Local plugins: the pty wrapper |
 
 `AGENTS.md` holds the instructions and house rules. `RESOURCES.md` holds external
 tools and links.
@@ -90,11 +90,6 @@ and the handoff: [cookbook/openpencil-design.md](cookbook/openpencil-design.md).
 
 - `plugins/opencode-pty/` — a local wrapper for `opencode-pty/v2`, registering
   the five pty tools its V2 entry forgets. Removal trigger: `AGENTS.md` § Workarounds.
-- `cmux-session.js` + `cmux-feed.js` — cmux's OpenCode hooks, written by
-  `cmux hooks opencode install`; not installed here (checked 2026-11-24). They
-  give per-workspace session attribution, so notifications can say *Completed in
-  <workspace>*. Re-run the install after a cmux upgrade; there is no status
-  command. Without them, nothing is lost outside a cmux terminal.
 
 ## Notifications
 
@@ -103,8 +98,7 @@ Set in `cli.json` → `attention` (`notifications`, `sound`, `volume`,
 
 OpenCode's built-in notifier titles a banner with the *session title* and nothing
 else — no project, no pane — so two open projects look alike, and a click raises
-the app rather than the pane. Until the cmux hooks are installed, split the
-channels per launch instead:
+the app rather than the pane. Split the channels per launch instead:
 
 ```sh
 # cmux — banners, no sound

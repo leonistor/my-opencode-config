@@ -73,19 +73,6 @@
     // matters. Research and the still-blocked ctx story:
     // RESOURCES.md § Agent memory.
     "opencode-mem@latest",
-    // cmux: no entry here on purpose. `cmux hooks opencode install` writes
-    // plugins/cmux-session.js (session lifecycle → cmux's restorable store) and
-    // plugins/cmux-feed.js (Feed approvals); both are auto-discovered from
-    // plugins/, so an array entry would only collide with them.
-    //   - inert outside cmux: the bundled source returns early unless
-    //     CMUX_SURFACE_ID is set (and honours CMUX_OPENCODE_HOOKS_DISABLED=1)
-    //   - re-run `cmux hooks opencode install --yes` after every cmux upgrade:
-    //     there is no status command, and the files say cmux upgrades them in
-    //     place. Project scope: add --project (writes .opencode/plugins/).
-    // NOT installed as of 2026-11-17 — plugins/ holds only opencode-pty/ and
-    // the last hook-session store is ~/.cmuxterm/opencode-hook-sessions.json
-    // from 11-07. Until it is, cmux records no agent events and desktop
-    // notifications carry no workspace identity (README § Notifications).
   ],
   "agents": {
     // oh-my-opencode-slim provides its own `explorer` subagent and the
@@ -223,18 +210,6 @@
     }
   },
   "policies": [
-    // The two V1-era loose plugin files were removed on 2026-12-09; the V2
-    // package at ./plugins/cmux is the only cmux integration. cmux 2.0.0 now
-    // writes a different loose file, cmux-tui-journal.js, with a V1 export
-    // shape that OpenCode 2.5.1 rejects (`{ id, effect }` / `{ id, setup }`
-    // required). Deny it by exact path so the supervisor skips it instead of
-    // erroring on every reload. cmux owns/rewrites the file, so this policy is
-    // the durable fix; cmux.server (server+tui) stays active.
-    {
-      "action": "plugin.use",
-      "resource": "/Users/leo/.config/opencode/plugins/cmux-tui-journal.js",
-      "effect": "deny",
-    },
     {
       "action": "provider.use",
       "resource": "github-copilot",
