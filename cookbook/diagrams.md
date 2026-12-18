@@ -38,7 +38,11 @@ deliberately not the default.
   (~600 tokens, unverified). Not installed by default.
 - Local headless rendering (PNG/SVG for use *outside* GitHub and Plannotator)
   needs Mermaid CLI 12 + Chromium. Generated images are an output, never the
-  only copy of the information.
+  only copy of the information. Pele (`npm install pele`, https://pele.run) is a
+  zero-dependency SVG-only alternative for that last case — it has no CLI (call
+  `render()` from a script), its CSS-variable theme needs an inlined `<style>`
+  in a standalone file, and its own layout means its output is not a proxy for
+  what GitHub/Plannotator will show.
 - Where source lives: inline ` ```mermaid ` fences beside the prose that
   explains them. Use a standalone `.mmd` only when several documents share one
   diagram.
