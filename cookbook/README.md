@@ -18,6 +18,7 @@ that have already cost time.
 | [project-skills](project-skills.md) | A stack skill one project needs, without paying for it in every session | Procedure (catalog + install) |
 | [kaneo](kaneo.md) | The project board from any session: ticket keys, workspace table, per-session enable, its context cost | Setup + per-session enable |
 | [diagrams](diagrams.md) | Text diagrams that render in GitHub and Plannotator, with agent-readable source | Procedure (authoring + render check) |
+| [icons](icons.md) | One icon library per UI, real names via a project-local agent skill instead of an icon MCP | Setup + procedure (library + agent grants) |
 | [measure-mcps-cost](measure-mcps-cost.md) | What each OpenCode MCP costs in model context, project-local servers included | Procedure (measured cost) |
 | [zennotes](zennotes.md) | A project's vault folder, its ideas/todos kanbans, and the MCP cost before connecting | Setup (project enrollment) + procedure |
 
@@ -36,6 +37,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | [project-skills](project-skills.md) | [prompts/project-skills.md](prompts/project-skills.md) |
 | [kaneo](kaneo.md) | [prompts/kaneo.md](prompts/kaneo.md) |
 | [diagrams](diagrams.md) | [prompts/diagrams.md](prompts/diagrams.md) |
+| [icons](icons.md) | [prompts/icons.md](prompts/icons.md) |
 | [measure-mcps-cost](measure-mcps-cost.md) | [prompts/measure-mcps-cost.md](prompts/measure-mcps-cost.md) |
 | [zennotes](zennotes.md) | [prompts/zennotes.md](prompts/zennotes.md) |
 
