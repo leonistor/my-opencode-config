@@ -193,7 +193,7 @@ been known not to reconcile.
 | Agent | Model | Variant | Why |
 | --- | --- | --- | --- |
 | orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 in intent, **applied 2026-12-07 via the model picker's remembered variant** (the preset cannot set it, and the root `model` key does not retain a variant) — same rates, more reasoning on the lane that drives every turn. |
-| oracle | `opencode-go/kimi-k3.1-pro` | `high` | Cross-family step up from the April V4 Pro: 46.6 vs 23.1 on AA v5.0.2 (GPQA 93 vs 53–75 across provider endpoints), 1M ctx, `low\|high\|max`. Measured 548 turns/30d at 6.2k in / 1.1k out+reason / 66k cache; ~$30/mo at the last-7-day pace, 25% of its $120 limit. |
+| oracle | `opencode-go/gemini-4-argon` | `high` | Highest Go score: 50.5 vs 46.6 (Kimi K3.1 Pro) on AA v5.0.2; 1M ctx, `low\|medium\|high`. Measured 124 turns/7d at 11.9k in / 1.6k out+reason / 88.9k cache per turn; ~$0.098/turn ≈ $53/mo = **88% of its $60 limit** at that pace, so a trial for the rest of this cycle (revert to Kimi at the 2026-12-26 reset if the burn is high). Google routes Argon to Carbon since 2026-12-15; Go still serves `gemini-4-argon` (canary 2026-12-20). |
 | explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Volume lane. Cheapest model in the catalogue on all three rates; the only cheap-tier model exposing `minimal`. **Contributes training data** — owner-accepted trade. Contributor tier stays off the lanes that write plans and code. |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Multimodal UI work. Flat rates (0.15/0.60/0.015), full `low\|medium\|high\|xhigh\|max` ladder, **no context tier**, 1M ctx, $80 allowance — measured 4.1% of the allowance at the designer's own mix. Replaced `claude-haiku-5-5 @ medium` on 2026-11-26; see § Measured Go allowance for why. Haiku stays the polish-critical option if minimax's UI judgment disappoints. |
 | fixer | `opencode-go/deepseek-v4.1-flash` | `max` | Scoped implementation from a concrete plan; same cheap volume profile as the orchestrator, same peak windows. `max` since 2026-11-17 — the lane measured ~$1.4/mo, so the extra reasoning is nearly free against its $200 allowance. |
@@ -340,7 +340,7 @@ catalogue with a `cost.multipliers` row — Mon–Fri 01:00–04:00 and 06:00–
 | Agent | Model | Variant | Why |
 | --- | --- | --- | --- |
 | orchestrator | `opencode-go/hy4-flash` | `high` | Leaves the peak clock at 0.61× of ds-flash's flat rate: **same cache-read rate ($0.003)**, about half the input (0.07 vs 0.15) and output (0.281 vs 0.6). 1M ctx, 65k out, vision, no context tier, `training: false` + ZDR, same $200 Go Plus limit. Ladder is `none\|high` — `max` is not valid. Released 2026-11-30, so the plan lane is on trial (see below). |
-| oracle | `opencode-go/deepseek-v4-pro` | `max` | Kept on DeepSeek at the time: 9.4% of its turns are in-window, so the premium is **$0.32/mo**, and this is the lane where the model is the product. **Superseded 2026-12-13** by `kimi-k3.1-pro @high`; see the decision log. |
+| oracle | `opencode-go/gemini-4-argon` | `high` | Flat-rate, so it does not move for the peak window; kept in step with the main preset. **Moved 2026-12-20** from `kimi-k3.1-pro @high` (same flat-rate); see the decision log. |
 | explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Unchanged — no peak row. |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Unchanged — no peak row. Its 0.015 cache read is also why it is *not* a plan-lane candidate. |
 | fixer | `opencode-go/hy4-flash` | `high` | Same swap as the orchestrator, for the same reason; its in-window burn is $1.7/mo. |
@@ -961,3 +961,20 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   `bun model-table.ts --validate opencode-go` — every model available, one
   provider. A trivial canary (`oracle-canary-ok`) recorded `kimi-k3.1-pro
   @high`; a real architecture/research dispatch is still to come.
+- **2026-12-20 — oracle moved `kimi-k3.1-pro @high` → `gemini-4-argon @high` in
+  both `opencode-go` and `go-peak`** (owner pick after the model-options
+  research; `oracle-model-options-2026-12-20.md`). Argon is the only Go model
+  clearly above Kimi on AA v5.0.2: 50.5 vs 46.6 (MiniMax M4 ties at 46.7).
+  Live Go Plus meter on 12-20: rolling 0% / weekly 28% / monthly 43% (reset
+  2026-12-26 06:11 UTC). At the last-7-day oracle mix (124 turns, 17.7/day;
+  11.9k fresh in / 1.6k out+reason / 88.9k cache per turn) Argon is ~$0.098/turn
+  ≈ $53/mo = 88% of its $60 limit; the remaining ~6 days cost ~17 allowance
+  points vs ~5 on Kimi (+12), while a full month of Argon plus the rest of the
+  fleet would exceed the shared allowance (~135%). This is therefore a **trial
+  for the rest of this cycle** — revert to `kimi-k3.1-pro @high` at the reset
+  if the burn is high. Argon has been routed to Gemini 4 Carbon on Google since
+  2026-12-15; Go still serves `gemini-4-argon` (Go API canary HTTP 200;
+  `opencode run --agent oracle` recorded `gemini-4-argon @high` with
+  `oracle-canary-ok`). Argon retains requests 55 days and `zdr: false`; Kimi was
+  0-day/ZDR. Validated: `bun model-table.ts --validate opencode-go` and
+  `go-peak` — oracle available, one provider.

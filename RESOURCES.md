@@ -58,7 +58,29 @@ keeps the same oracle. No new subscription.
 
 **Peak windows:** DeepSeek bills 2× Mon–Fri 01:00–04:00 and 06:00–10:00 UTC
 (03:00–06:00 and 08:00–12:00 EET). `go-peak` moves orchestrator/fixer to `hy4-flash`;
-the oracle is Kimi in both presets.
+the oracle was Kimi in both presets at 2026-12-13 (now Gemini 4 Argon; see the
+2026-12-20 section).
+
+## Model selection — oracle lane (2026-12-20)
+
+**Decision:** owner picked **Gemini 4 Argon @ high** for the oracle in both
+`opencode-go` and `go-peak` (supersedes the 2026-12-13 Kimi pick as a trial for the
+rest of this cycle). Revert to `kimi-k3.1-pro @ high` at the 2026-12-26 reset if the
+burn is high.
+
+- Argon is the only Go model clearly above Kimi on AA v5.0.2: 50.5 vs 46.6 (MiniMax M4
+  ties at 46.7; everything else is lower). Google has routed Argon API calls to Gemini 4
+  Carbon since 2026-12-15; Go still serves `gemini-4-argon` (Go API canary HTTP 200, and
+  a fresh `opencode run --agent oracle` canary recorded `gemini-4-argon @ high` with
+  `oracle-canary-ok`).
+- At the last-7-day oracle mix (124 turns, 17.7/day; 11.9k fresh in / 1.6k out+reason /
+  88.9k cache per turn) Argon costs ~$0.098/turn ≈ **$53/mo = 88% of its $60 Go Plus
+  limit**. For the ~6 days left in the cycle it is ~17 allowance points vs ~5 on Kimi
+  (+12), which fits the headroom; a full month of Argon plus the rest of the fleet would
+  exceed the shared allowance (~135%), so this is not a permanent all-month lane.
+- Live meter on 12-20: rolling 0% / weekly 28% / monthly 43% (reset 2026-12-26 06:11 UTC).
+  Argon retains requests 55 days and `zdr: false`; Kimi was 0-day/ZDR.
+- Full comparison, costs and wiring: `oracle-model-options-2026-12-20.md`.
 
 ## External tools
 

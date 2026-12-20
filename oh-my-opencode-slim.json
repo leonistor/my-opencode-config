@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
-  "preset": "go-peak",
+  "preset": "opencode-go",
   "presets": {
     "opencode-go": {
       "orchestrator": {
@@ -16,7 +16,7 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/kimi-k3.1-pro",
+        "model": "opencode-go/gemini-4-argon",
         "variant": "high",
         "skills": [
           "simplify"
@@ -59,7 +59,7 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/kimi-k3.1-pro",
+        "model": "opencode-go/gemini-4-argon",
         "variant": "high",
         "skills": [
           "simplify"
