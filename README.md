@@ -90,11 +90,21 @@ and the handoff: [cookbook/openpencil-design.md](cookbook/openpencil-design.md).
 
 - `plugins/opencode-pty/` — a local wrapper for `opencode-pty/v2`, registering
   the five pty tools its V2 entry forgets. Removal trigger: `AGENTS.md` § Workarounds.
+- `plugins/notifications-scoped/` — TUI-only replacement for OpenCode's
+  `opencode.notifications` plugin, restricted to the session this TUI owns
+  (opencode #51014). `cli.json` disables the built-in with
+  `"-opencode.notifications"`. Removal trigger: `AGENTS.md` § Workarounds.
 
 ## Notifications
 
 Set in `cli.json` → `attention` (`notifications`, `sound`, `volume`,
 `sound_pack`, `sounds`). There is no per-directory setting.
+
+With several OpenCode TUIs on the shared `opencode serve --service` host, the
+built-in `opencode.notifications` TUI plugin alerts for every session (opencode
+#51014), which cmux attributes to each emitting terminal's workspace —
+`plugins/notifications-scoped/` replaces it with an owner-only version. See
+`AGENTS.md` § Workarounds.
 
 OpenCode's built-in notifier titles a banner with the *session title* and nothing
 else — no project, no pane — so two open projects look alike, and a click raises

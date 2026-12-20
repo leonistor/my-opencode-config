@@ -10,7 +10,7 @@
     "volume": 0.6,
     "sound_pack": "opencode.default"
   },
-  "plugins": ["oh-my-opencode-slim"],
+  "plugins": ["oh-my-opencode-slim", "-opencode.notifications"],
   "diffs": {
     "wrap": "word"
   },

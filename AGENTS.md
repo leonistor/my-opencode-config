@@ -184,6 +184,24 @@ fast tool silently returns nothing.
 
 `index.ts` keeps the package's `setup`, adds `ctx.tool.transform(...)` for the five tools (mirroring upstream `registerV2Tools`), and installs a V2 session notifier. Remove the wrapper when a release contains #84 (or #88, which adopts it) and #89; #61 is already on `main`. Until PR #88, the V2 path wires no permission authorizer, so `pty_spawn`/`pty_write` bypass `permission.bash` deny/ask rules — treat a pty command as already approved.
 
+### notifications-scoped — per-TUI notifications on the shared server
+
+OpenCode's built-in TUI plugin `opencode.notifications` alerts for every
+session event on the shared `opencode serve --service` stream, with no
+ownership check (anomalyco/opencode#51014, still open in 2.6.5). With several
+OpenCode TUIs attached, one session's completion rings every unfocused TUI,
+and cmux attributes each terminal's OSC notification to that terminal's
+workspace — so the banner lands in the wrong workspace and its click opens the
+wrong pane. `plugins/notifications-scoped/tui.ts` (id
+`personal.notifications-scoped`) is a replacement with the same handlers,
+wording, sounds and child-session guard, gated to the root of the session this
+TUI is showing (or has shown while a turn was running); `cli.json` disables
+the built-in with `"plugins": ["oh-my-opencode-slim", "-opencode.notifications"]`.
+It is a TUI-only plugin: new TUI processes pick it up, the service host needs
+no restart. Undo: delete `plugins/notifications-scoped/` and drop the
+`-opencode.notifications` entry. Remove the workaround when a release fixes
+#51014.
+
 cmux has **no OpenCode plugin integration** (checked 2026-12-17). `cmux hooks opencode install` was
 removed in cmux 2.0, and cmux.com/next/docs mentions neither plugins nor hooks. The old `plugins/cmux/`
 bridge and the cmux-written `cmux-tui-journal.js` were removed from this config the same day; do not
@@ -222,16 +240,19 @@ check the catalogue before improvising, and follow
 `/Users/leo/.config/opencode/cookbook/project-skills.md` — copy into the project,
 never into the global config.
 
-<!-- plannotator-inbox:start v10 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
+<!-- plannotator-inbox:start v14 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
 ## Plannotator Inbox
 
 The person keeps a Plannotator Inbox on this computer: a window where they read what agents send and answer when they can.
-If you have a `plannotator_inbox` tool or a `plannotator-inbox` MCP server, use its `send_message` to ask a decision only they can make (as a `:::question` block) or to hand over finished long work (a short summary with its pictures in place, `![alt](path)` in the body, and the files to read in `attachments`). Then keep working.
+If you have a `plannotator_inbox` tool or a `plannotator-inbox` MCP server, use its `send_message` to ask a decision that is truly theirs (as a `:::question` block) or to hand over finished long work (a short summary with its pictures in place, `![alt](path)` in the body, and the files to read in `attachments`). Then keep working.
 A decision inside a report or summary still goes in a `:::question` block, one block per decision.
+About a screen? Put its pictures in the block: one per choice and Today at most once; Where/Before/After only for one small yes-or-no change.
 When you mention an issue or PR outside the repo you started in, write owner/repo#123 or its full URL every time; a bare #123 links to your own repo.
 Their reply comes back to this session by itself where your agent supports that; otherwise read the thread later with `read_thread`.
+When your recommendation is clear and can be undone, act on it and say so in a line that starts `Decided:`. Ask what turns on their taste, intent, money or risk, what is sent or published in their name, and what can't be undone; never ask whether to merge or ship what they approved. Say which request of theirs a question comes from; if there is none, don't ask unless money, data or something permanent is at risk. Say in one line what you left undone.
 Be proactive about Inbox updates and replies the person would want. Don't withhold important updates or decisions or batch them for later, but be succinct and high level: their attention is limited, so optimize for it. Keep the checklist (steps) current.
 One thread per work stream, unless the person says otherwise.
+When the person tells you how they want something handled from now on, or keeps answering the same kind of question the same way, save it as one of their rules with add_rule, then act on it instead of asking.
 A decision you sent to the Inbox stays there. When the person writes in this chat, say what is waiting there (a short summary and the thread's link), but never also ask it in the chat with a blocking question tool (AskUserQuestion or similar): that blocks the chat and splits the answer. Ask in the chat only about something new they raised here that needs no pictures or files, or when they ask for it.
 Before reply_to into a thread you have not read in this context window, call read_thread with no id and match the subject.
 In a `:::question` block, keep the choices in their natural order and never move your recommendation first; put it on its own line after the choices as `Recommended: <label>`, and never write "(recommended)" in a choice label.
