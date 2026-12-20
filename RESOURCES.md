@@ -10,7 +10,7 @@ config live in `README.md`; this file is for candidates, comparisons, and links.
 A macOS menu-bar app **with a standalone CLI** (`codexbar`). It covers every
 provider this setup uses and normalises each provider's quota shape.
 
-- Repo: https://github.com/steipete/CodexBar — MIT, ~22.7k★, actively released (v0.81.0, 2026-10-24).
+- Repo: https://github.com/steipete/CodexBar — MIT, ~22.7k★, actively released (v0.87.0 installed, 2026-12-20).
 - Providers include: **OpenCode Go, OpenRouter, OpenCode Zen, DeepSeek, z.ai/GLM** (+100 more).
 - Standalone commands:
   ```bash
@@ -37,6 +37,8 @@ scripts, and an HTTP endpoint for a statusline.
 
 ## Model selection — oracle lane (2026-12-13)
 
+> **Superseded 2026-12-20** — the oracle is now Gemini 4 Argon; see the 2026-12-20 section below.
+
 **Decision:** the oracle runs `opencode-go/kimi-k3.1-pro @ high` on Go Plus; `go-peak`
 keeps the same oracle. No new subscription.
 
@@ -54,7 +56,7 @@ keeps the same oracle. No new subscription.
   (Opus 5.5, 59.1 AA) the higher ceiling but no published quota; **Copilot Pro $10**
   ($15 credits) covers only 20–40% of the lane; **Google AI Pro** is not supported
   (AI Ultra only); **Meta** has no usable subscription API.
-- Full comparison, costs, quota math and wiring: `oracle-model-options-2026-12-13.md`.
+- Full comparison, costs, quota math and wiring: `docs/research/oracle-model-options-2026-12-13.md`.
 
 **Peak windows:** DeepSeek bills 2× Mon–Fri 01:00–04:00 and 06:00–10:00 UTC
 (03:00–06:00 and 08:00–12:00 EET). `go-peak` moves orchestrator/fixer to `hy4-flash`;
@@ -80,7 +82,7 @@ burn is high.
   exceed the shared allowance (~135%), so this is not a permanent all-month lane.
 - Live meter on 12-20: rolling 0% / weekly 28% / monthly 43% (reset 2026-12-26 06:11 UTC).
   Argon retains requests 55 days and `zdr: false`; Kimi was 0-day/ZDR.
-- Full comparison, costs and wiring: `oracle-model-options-2026-12-20.md`.
+- Full comparison, costs and wiring: `docs/research/oracle-model-options-2026-12-20.md`.
 
 ## External tools
 
@@ -136,8 +138,9 @@ a localhost service or its audit burden becomes the friction.
 
 ### Chosen 2026-11-17: `opencode-mem` (tickernelz)
 
-https://github.com/tickernelz/opencode-mem — 2.42.0 (published 2026-11-09), MIT, V2-native, ~1.9k
-stars and pushed daily. Local Turso/libSQL vector store, 12+ local embedding models, automatic
+https://github.com/tickernelz/opencode-mem — MIT, V2-native, ~1.9k stars and pushed daily
+(evaluated at 2.42.0, published 2026-11-09; installed 3.1.1 on 2026-12-20). Local Turso/libSQL
+vector store, 12+ local embedding models, automatic
 capture, first-message context injection, web UI on `:4747`, TUI toasts. Enabled in
 `opencode.jsonc`; tuning lives in `opencode-mem.jsonc` (Xenova embeddings, project scope, 60-day
 retention, capture on the OpenRouter MiniMax lane).
@@ -149,13 +152,13 @@ since a compression model would burn the lanes the presets are tuned to protect.
 
 Ownership note: the earlier comment in `opencode.jsonc` disabled this package because "the ctx daemon
 spins CPU". That was a different program — `ctx` (ctx.rs, next section). Verified against
-opencode-mem 2.42.0's `package.json`: it depends on libsql/transformers/onnxruntime and has no ctx
+opencode-mem's `package.json` (2.42.0 at the time): it depends on libsql/transformers/onnxruntime and has no ctx
 dependency, so the CPU loop could not have come from it.
 
 ### `ctx` (ctx.rs) — history search across agents, indexing on a schedule
 
-https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.7.0**
-(upgraded 2026-12-12; `ctx upgrade check` reports it the latest stable release) with the skill in
+https://github.com/ctxrs/ctx — CLI plus skill, no plugin entry. `~/.local/bin/ctx` **2.7.1**
+(installed 2026-12-14; `ctx upgrade check` reports it up to date) with the skill in
 `~/.agents/skills/ctx`. Tantivy lexical search over OpenCode, Continue, Zed and Claude histories,
 optional local-E5 semantic; no LLM cost. Replaced the frozen `opencode-history-search-v2`
 (retired 2026-12-12).

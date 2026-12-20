@@ -23,7 +23,7 @@ presets exist:
 
 Live prices move — this file records structure and reasoning, not current
 rates. Run `/suggest-models <preset>` (or
-`bun ~/.config/opencode/model-table.ts --validate <preset>`) for the live table
+`bun ~/.config/opencode/scripts/model-table.ts --validate <preset>`) for the live table
 with models.dev pricing, availability, and a single-provider check. `/preset
 <name>` applies a preset to the session. Why retired models were retired lives
 in the decision log at the bottom.
@@ -300,7 +300,7 @@ against its own monthly limit:
   orchestrator's volume — ~1.3% of the $200 limit. Applied 2026-12-07 through
   the model picker's remembered variant (see Gotchas and decision log).
 
-Full evidence note: `orchestrator-upgrade-2026-12-07.md`.
+Full evidence note: `research/orchestrator-upgrade-2026-12-07.md`.
 
 ### Levers
 
@@ -570,8 +570,8 @@ its floor and its declaration is the one thing left to keep in sync.
   Inferact only because `limit.output` is exactly its 131072 max output, so the
   endpoint survives OpenRouter's `max_tokens` check. Equal-or-better is the
   boundary today; if OpenRouter ever requires strict headroom, the lane drops
-  back to Wafer at 2× with no error and no log line. `bun lane-rates.ts --lane
-  minimax` is the detector. Both hosts are nvfp4-quantised, so a switch between
+  back to Wafer at 2× with no error and no log line.
+  `bun ~/.config/opencode/scripts/lane-rates.ts --lane minimax` is the detector. Both hosts are nvfp4-quantised, so a switch between
   them is not a quality change either way.
 - **Scope:** `opencode-go` has no OpenRouter lanes; `nomoney`'s ds lanes and the
   `opencode-mem` capture lane stayed plain and are unchanged.
@@ -663,7 +663,7 @@ its floor and its declaration is the one thing left to keep in sync.
 
 ## Tooling
 
-- `~/.config/opencode/model-table.ts` — bun script; reads the preset, resolves
+- `~/.config/opencode/scripts/model-table.ts` — bun script; reads the preset, resolves
   `extends` chains, pulls live prices from models.dev (cached 24h in
   `~/.cache/opencode/models-dev.json`), falls back to `opencode.jsonc`
   declarations for `:floor` (only the designer's minimax floor since
@@ -672,7 +672,7 @@ its floor and its declaration is the one thing left to keep in sync.
   filters. Prints chain heads; the chains live in the JSON.
 - `/suggest-models` — wraps the script with `--validate` (availability +
   single-provider check; `nomoney`'s mixed-provider warning is expected).
-- `~/.config/opencode/lane-rates.ts` — the other half: what the lanes
+- `~/.config/opencode/scripts/lane-rates.ts` — the other half: what the lanes
   **actually paid**. Per assistant message it computes
   `billed / (in·cat.in + out·cat.out + cache·cat.cache)` against the catalogue
   the host itself resolved (`~/.cache/opencode/models-dev.json`, with `:floor`
@@ -692,7 +692,7 @@ its floor and its declaration is the one thing left to keep in sync.
 ## Decision log
 
 Dated, oldest first. Full detail for pre-2026-11-13 entries lives in git
-history (`git log -- oh-my-opencode-slim-models.md`).
+history (`git log --follow -- docs/oh-my-opencode-slim-models.md`).
 
 - **2026-10-22 — rebalanced for Go Plus on measured usage.** Retired
   `minimax-m3` (orchestrator, cache read $0.06/M) and `kimi-k2.7-code`
@@ -770,8 +770,8 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   cheapest endpoint instead of trusting the default cost/speed/reliability
   router. `nomoney`'s ds lanes and the `opencode-mem` capture lane stayed
   plain. Validated with
-  `bun model-table.ts --preset openrouter --validate`: every model available,
-  one provider.
+  `bun ~/.config/opencode/scripts/model-table.ts --preset openrouter --validate`:
+  every model available, one provider.
 - **2026-11-26 — `:floor` retired a second time on the deepseek lanes (owner
   pick B), after one measured week.** The 11-23/24 bill ($14.4 on 3,712
   messages) billed Wafer's vector (2.89× catalogue at the median), not the
@@ -881,8 +881,8 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   allowance points pay for the larger working set: `buffer` 50% compacts a 1M
   model at ~500k instead of ~300k, which costs ~5 points on the orchestrator
   lane and ~14% on the OpenRouter cash orchestrator lane. Verified: JSON parses,
-  `model-table.ts --preset opencode-go --validate` reports every model
-  available and the preset on one provider. Not verified: a designer canary on
+  `~/.config/opencode/scripts/model-table.ts --preset opencode-go --validate` reports
+  every model available and the preset on one provider. Not verified: a designer canary on
   a real UI task (do that before trusting it), and the 5h/weekly window
   behaviour at the bigger buffer.
 - **2026-11-26 — recorded, not fixed: the preset cannot set the session's
@@ -948,7 +948,7 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   than keep it.
 - **2026-12-13 — oracle moved `deepseek-v4-pro @max` → `kimi-k3.1-pro @high` in
   both `opencode-go` and `go-peak`** (owner pick after the model-options
-  research; `oracle-model-options-2026-12-13.md`). The April V4 Pro release was
+  research; `research/oracle-model-options-2026-12-13.md`). The April V4 Pro release was
   the oldest model in the preset — the nearest AA v5.0.2 score is 23.1 and
   GPQA runs 53–75 across provider endpoints, against the October V4.1 Flash's
   32.4 / 91–92 — which matched the reported depth gap. The live Go meter on
@@ -958,12 +958,12 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   its own $60 limit; MiniMax M4 (46.7 AA) is the quota-cheaper fallback at 16%.
   `go-peak` moved with the main preset so a peak-window switch does not revert
   the lane to the older DeepSeek. Validated:
-  `bun model-table.ts --validate opencode-go` — every model available, one
-  provider. A trivial canary (`oracle-canary-ok`) recorded `kimi-k3.1-pro
+  `bun ~/.config/opencode/scripts/model-table.ts --validate opencode-go` — every model
+  available, one provider. A trivial canary (`oracle-canary-ok`) recorded `kimi-k3.1-pro
   @high`; a real architecture/research dispatch is still to come.
 - **2026-12-20 — oracle moved `kimi-k3.1-pro @high` → `gemini-4-argon @high` in
   both `opencode-go` and `go-peak`** (owner pick after the model-options
-  research; `oracle-model-options-2026-12-20.md`). Argon is the only Go model
+  research; `research/oracle-model-options-2026-12-20.md`). Argon is the only Go model
   clearly above Kimi on AA v5.0.2: 50.5 vs 46.6 (MiniMax M4 ties at 46.7).
   Live Go Plus meter on 12-20: rolling 0% / weekly 28% / monthly 43% (reset
   2026-12-26 06:11 UTC). At the last-7-day oracle mix (124 turns, 17.7/day;
@@ -976,5 +976,6 @@ history (`git log -- oh-my-opencode-slim-models.md`).
   2026-12-15; Go still serves `gemini-4-argon` (Go API canary HTTP 200;
   `opencode run --agent oracle` recorded `gemini-4-argon @high` with
   `oracle-canary-ok`). Argon retains requests 55 days and `zdr: false`; Kimi was
-  0-day/ZDR. Validated: `bun model-table.ts --validate opencode-go` and
+  0-day/ZDR. Validated:
+  `bun ~/.config/opencode/scripts/model-table.ts --validate opencode-go` and
   `go-peak` — oracle available, one provider.

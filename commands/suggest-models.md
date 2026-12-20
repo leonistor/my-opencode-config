@@ -8,7 +8,7 @@ provider, so every agent in a session bills that provider's quota — except
 execution lanes) and Mistral on purpose (one warning is expected
 there).
 
-!`bun ~/.config/opencode/model-table.ts --validate $ARGUMENTS`
+!`bun ~/.config/opencode/scripts/model-table.ts --validate $ARGUMENTS`
 
 Print the command output exactly as shown, inside a single fenced code block. Keep any warnings and
 the "Apply:" line. Add no columns, no "why" or commentary, and do not reformat the numbers.
@@ -16,5 +16,5 @@ the "Apply:" line. Add no columns, no "why" or commentary, and do not reformat t
 - Argument is a preset name: `opencode-go`, `go-peak`, `nomoney`, `openrouter`
   (`--all` for all of them; no argument = the active preset).
 - To switch the session to a preset, use the built-in `/preset <name>`.
-- Rationale and per-agent trade-offs live at `~/.config/opencode/oh-my-opencode-slim-models.md`
+- Rationale and per-agent trade-offs live at `~/.config/opencode/docs/oh-my-opencode-slim-models.md`
   (`/models-doc`).

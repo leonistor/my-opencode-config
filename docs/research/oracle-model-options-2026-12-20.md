@@ -4,7 +4,7 @@
 > high** — wired into both `opencode-go` and `go-peak` in
 > `oh-my-opencode-slim.json` as a trial for the rest of this billing cycle;
 > revert to `kimi-k3.1-pro @ high` at the 2026-12-26 reset if the burn is high.
-> See `oh-my-opencode-slim-models.md` § Decision log.
+> See `../oh-my-opencode-slim-models.md` § Decision log.
 
 **Verdict.** One Go model is clearly more capable than Kimi K3.1 Pro:
 **Gemini 4 Argon @ high** (AA Intelligence Index v5.0.2 **50.5** vs Kimi's
@@ -172,4 +172,4 @@ needed after editing the preset; sessions persist their model.
   mechanics, limits, retention, and current model list.
 - Prior notes: `oracle-model-options-2026-12-13.md`,
   `orchestrator-model-options-2026-12-17.md`,
-  `oh-my-opencode-slim-models.md`.
+  `../oh-my-opencode-slim-models.md`.

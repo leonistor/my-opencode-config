@@ -4,14 +4,14 @@
  * oh-my-opencode-slim preset, with live pricing from models.dev.
  *
  * Usage:
- *   bun ~/.config/opencode/model-table.ts                  # active preset
- *   bun ~/.config/opencode/model-table.ts opencode-go     # leading positional = preset
- *   bun ~/.config/opencode/model-table.ts --preset opencode-go
- *   bun ~/.config/opencode/model-table.ts --all            # every preset
- *   bun ~/.config/opencode/model-table.ts --refresh        # bypass the cache
- *   bun ~/.config/opencode/model-table.ts --json           # machine output
- *   bun ~/.config/opencode/model-table.ts --validate       # + availability/single-provider check
- *   bun ~/.config/opencode/model-table.ts oracle fixer     # filter agents
+ *   bun ~/.config/opencode/scripts/model-table.ts                  # active preset
+ *   bun ~/.config/opencode/scripts/model-table.ts opencode-go     # leading positional = preset
+ *   bun ~/.config/opencode/scripts/model-table.ts --preset opencode-go
+ *   bun ~/.config/opencode/scripts/model-table.ts --all            # every preset
+ *   bun ~/.config/opencode/scripts/model-table.ts --refresh        # bypass the cache
+ *   bun ~/.config/opencode/scripts/model-table.ts --json           # machine output
+ *   bun ~/.config/opencode/scripts/model-table.ts --validate       # + availability/single-provider check
+ *   bun ~/.config/opencode/scripts/model-table.ts oracle fixer     # filter agents
  */
 
 import { mkdirSync } from "node:fs";

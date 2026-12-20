@@ -35,7 +35,7 @@ Standing preferences for projects I own.
   part of the scaffolding unless I opt that project out. Existing repos keep what they have — add
   OpenSpec to one only when I ask. Where `openspec/` exists, use it for change proposals and
   decisions that matter — never a scratch file.
-  - **OpenSpec 2.x (this machine: 2.4.0).** The root holds `openspec/config.yaml` (schema,
+  - **OpenSpec 2.x (this machine: 2.4.1).** The root holds `openspec/config.yaml` (schema,
     project `context:`, per-artifact `rules:`, `operations.<op>.guidance:`, and — since 2.3/2.4 —
     `lifecycle:` actions and linked `presets:`) and `openspec/specs/` + `openspec/changes/`.
     There is no `project.md` any more: context that an agent could not infer from the code goes
@@ -79,9 +79,10 @@ Standing preferences for projects I own.
   with `@fixer`.
 - **Cost hygiene.** The bill is volume, not model choice: an agent session re-reads its whole
   context every turn, and ~99% of those tokens are cache reads, so the lane's **billed/catalogue
-  ratio** is the number to compare (`bun lane-rates.ts`) and the endpoint that serves it is the
-  number to check — `:floor` sorts by prompt price and silently re-prices a long session on the
-  second host. See `oh-my-opencode-slim-models.md` § Measured cash spend. Start a
+  ratio** is the number to compare (`bun ~/.config/opencode/scripts/lane-rates.ts`) and the
+  endpoint that serves it is the number to check — `:floor` sorts by prompt price and silently
+  re-prices a long session on the second host. See
+  `~/.config/opencode/docs/oh-my-opencode-slim-models.md` § Measured cash spend. Start a
   fresh session per milestone rather than running a 300-turn one, and size the subagent fan-out
   to the work — three parallel lanes cover a sweep; a lane per file just multiplies the same
   context. When a change touches many files, batch them into fewer lanes instead.
@@ -101,11 +102,11 @@ Standing preferences for projects I own.
 ## Cookbook
 
 `/Users/leo/.config/opencode/cookbook/README.md` indexes recipes for agentic tools
-and workflows — setup and procedure for agentation in a Vite app, OpenPencil
-wireframes vs full design, OpenSpec roadmap/status sync, adversarial docs review,
-vocabulary standardisation, Mermaid diagrams, web capture, per-project skill
-installs, and a few project kickstarts. The README table is the full list; when a
-task matches a recipe, read it before acting. A recipe that keeps being needed
+and workflows — setup and procedure for things like agentation in a Vite app,
+OpenPencil wireframes vs full design, OpenSpec roadmap/status sync, adversarial
+docs review, vocabulary standardisation, Mermaid diagrams, web capture and
+per-project skill installs. The README table is the full list; when a task matches
+a recipe, read it before acting. A recipe that keeps being needed
 unprompted gets a thin global skill pointing at it, never a second copy of the
 text.
 
@@ -209,8 +210,10 @@ re-add them. cmux 2.0 treats OpenCode as a harness it launches (`cmux setup harn
 inside OpenCode, so notification attribution relies on cmux's own terminal watching.
 
 Two cmux CLIs coexist here: the Homebrew cask app is 2.0.0 (Sparkle auto-updated past its 0.65.2.2
-receipt), while `cmux` on PATH is a separate 0.1.0 cmux-next CLI at `~/.cmux/bin/cmux`. Neither has a
-`hooks` command. Homebrew's `ccmux` (epilande/tap) is an unrelated tmux session monitor.
+receipt), while a separate 0.1.0 cmux-next CLI sits at `~/.cmux/bin/cmux`. On this machine PATH
+resolves the 2.0.0 app CLI first (`/Applications/cmux.app/Contents/Resources/bin/cmux`; Homebrew's
+is also 2.0.0), so call the 0.1.0 one by its path when needed. Neither has a `hooks` command.
+Homebrew's `ccmux` (epilande/tap) is an unrelated tmux session monitor.
 
 ## Skills - Knowledge Injection
 

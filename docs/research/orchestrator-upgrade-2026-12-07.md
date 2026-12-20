@@ -156,7 +156,8 @@ read the images.
 
 ## Evidence
 
-`bun lane-rates.ts --days 30`; `bun model-table.ts --preset opencode-go`;
+`bun ~/.config/opencode/scripts/lane-rates.ts --days 30`;
+`bun ~/.config/opencode/scripts/model-table.ts --preset opencode-go`;
 `GET https://opencode.ai/inference/go/v1/models` and `/zen/go/v1/usage` (active
 `opencode-go` credential); `session_message` aggregates for provider `opencode-go`;
 three `opencode run --agent orchestrator` canaries at 07:10Z (default / high / max) with

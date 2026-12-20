@@ -21,11 +21,11 @@
  * host itself resolves against; a `:floor` key falls back to its plain model.
  *
  * Usage:
- *   bun lane-rates.ts                  # last 7 days, all lanes
- *   bun lane-rates.ts --days 1         # after a routing change
- *   bun lane-rates.ts --since 2026-11-22
- *   bun lane-rates.ts --lane oracle    # substring filter on agent or model
- *   bun lane-rates.ts --json           # machine-readable
+ *   bun scripts/lane-rates.ts                  # last 7 days, all lanes
+ *   bun scripts/lane-rates.ts --days 1         # after a routing change
+ *   bun scripts/lane-rates.ts --since 2026-11-22
+ *   bun scripts/lane-rates.ts --lane oracle    # substring filter on agent or model
+ *   bun scripts/lane-rates.ts --json           # machine-readable
  *
  * Reading it: a lane near 1.00 is on the catalogue vector; a cheap order pin
  * sits under 1.0; >1.5 means the router moved it to a pricier endpoint. The

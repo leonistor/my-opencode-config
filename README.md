@@ -28,19 +28,21 @@ setup, verification and the traps already met. Index and writing conventions:
 | Path | Purpose |
 | --- | --- |
 | `opencode.jsonc` | Providers, plugins, policies, permissions |
-| `cli.json` | TUI: theme, keybinds, `attention` (notifications, sound) |
+| `cli.json` | TUI: theme, `attention` (notifications, sound), session display |
 | `oh-my-opencode-slim.json` | Model presets: `opencode-go` (active), `go-peak`, `openrouter`, `nomoney`; custom agents |
 | `oh-my-opencode-slim/` | Agent prompts; `pencil.md` is the wireframe agent |
 | `opencode-mem.jsonc` | Memory tuning: embeddings, capture lane, scope, retention |
-| `model-table.ts` | Backs `/suggest-models <preset>` |
-| `lane-rates.ts` | What each lane actually paid, vs its catalogue vector |
+| `scripts/model-table.ts` | Backs `/suggest-models <preset>` |
+| `scripts/lane-rates.ts` | What each lane actually paid, vs its catalogue vector |
 | `commands/` | Slash commands |
 | `skills/` | Skills available in every project |
 | `cookbook/` | Recipes for tools and workflows |
-| `plugins/` | Local plugins: the pty wrapper |
+| `docs/` | Model decision log and dated research notes; index in `docs/README.md` |
+| `plugins/` | Local plugins: the pty wrapper and scoped notifications |
 
 `AGENTS.md` holds the instructions and house rules. `RESOURCES.md` holds external
-tools and links.
+tools and links. `docs/README.md` indexes the model decision log and dated
+research notes.
 
 ## Model routing and cost
 
@@ -55,8 +57,8 @@ provider-level `ignore` list as the fallback net. On the traffic measured here,
 model choice is the smaller lever.
 
 ```sh
-bun lane-rates.ts --days 1                        # billed vs catalogue, median/p90 per lane
-bun model-table.ts --preset openrouter --validate # availability + current prices
+bun scripts/lane-rates.ts --days 1                        # billed vs catalogue, median/p90 per lane
+bun scripts/model-table.ts --preset openrouter --validate # availability + current prices
 ```
 
 Changing a model ID is a live operation: sessions persist the model they were
@@ -65,7 +67,7 @@ pins to the old ID, cut over, canary a *fresh* session on the changed lane, and
 only then remove the old
 ID — in its own commit. A `:floor` alias left in `opencode.jsonc` keeps older
 pinned sessions resolvable. Measurement, endpoint tables and the decision log:
-[oh-my-opencode-slim-models.md](oh-my-opencode-slim-models.md).
+[docs/oh-my-opencode-slim-models.md](docs/oh-my-opencode-slim-models.md).
 
 ## Working with agents
 
@@ -130,7 +132,7 @@ and a `memory` tool. Data: `~/.opencode-mem/data`; tuning: `opencode-mem.jsonc`
 lane). `autoUpdate` is on, so a version bump is worth a look at its config.
 
 `AGENTS.md` stays the authority — memory is recall, not a second source of truth —
-and automatic capture deserves a periodic audit. `ctx` 2.7.0 answers "what did we
+and automatic capture deserves a periodic audit. `ctx` 2.7.1 answers "what did we
 decide in that old session"; the frozen `opencode-history-search-v2` plugin and
 its DB symlink were retired on 2026-12-12. Details: `RESOURCES.md` § Agent memory.
 

@@ -1,6 +1,6 @@
 # Oracle model options — architecture/planning and research synthesis (2026-12-13)
 
-> **Decision (2026-12-13):** owner picked the free Go test — `opencode-go/kimi-k3.1-pro @ high`, wired in both `opencode-go` and `go-peak`. No new subscription. See `oh-my-opencode-slim-models.md` § Decision log.
+> **Decision (2026-12-13):** owner picked the free Go test — `opencode-go/kimi-k3.1-pro @ high`, wired in both `opencode-go` and `go-peak`. No new subscription. See `../oh-my-opencode-slim-models.md` § Decision log.
 
 **Bottom line**
 

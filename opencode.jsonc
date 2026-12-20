@@ -22,7 +22,7 @@
   // Peak hours: deepseek-v4.1-flash bills 2× Mon–Fri 01:00–04:00 and
   // 06:00–10:00 UTC. In that window run `/preset go-peak` *and* switch the
   // session model to opencode-go/hy4-flash — the preset binds the subagents,
-  // not the primary agent (oh-my-opencode-slim-models.md § The go-peak preset).
+  // not the primary agent (docs/oh-my-opencode-slim-models.md § The go-peak preset).
   "model": {
     "providerID": "opencode-go",
     "model": "deepseek-v4.1-flash",
