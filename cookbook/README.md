@@ -21,6 +21,7 @@ that have already cost time.
 | [icons](icons.md) | One icon library per UI, real names via a project-local agent skill instead of an icon MCP | Setup + procedure (library + agent grants) |
 | [measure-mcps-cost](measure-mcps-cost.md) | What each OpenCode MCP costs in model context, project-local servers included | Procedure (measured cost) |
 | [zennotes](zennotes.md) | A project's vault folder, its ideas/todos kanbans, and the MCP cost before connecting | Setup (project enrollment) + procedure |
+| [project-specs](project-specs.md) | A functional handover document someone can rebuild from, with diagrams and images | Procedure (handover package) |
 
 ## Kickoff prompts
 
@@ -40,6 +41,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | [icons](icons.md) | [prompts/icons.md](prompts/icons.md) |
 | [measure-mcps-cost](measure-mcps-cost.md) | [prompts/measure-mcps-cost.md](prompts/measure-mcps-cost.md) |
 | [zennotes](zennotes.md) | [prompts/zennotes.md](prompts/zennotes.md) |
+| [project-specs](project-specs.md) | [prompts/project-specs.md](prompts/project-specs.md) |
 
 ## How a recipe is written
 
