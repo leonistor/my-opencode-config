@@ -12,6 +12,7 @@ that have already cost time.
 | [agentation-vite](agentation-vite.md) | In-page annotation that reaches the agent, per session | Setup + per-session enable |
 | [openpencil-design](openpencil-design.md) | Wireframes and full design from one editor, without the wrong tool surface | Setup + decision layer |
 | [openspec-roadmap-sync](openspec-roadmap-sync.md) | A roadmap/status view that follows the change state instead of drifting | Procedure (generated artefact) |
+| [roadmap-overview](roadmap-overview.md) | A concise answer to "where are we": milestones, dependencies and what is next, with one Mermaid graph | Procedure (read-only readout) |
 | [adversarial-docs-review](adversarial-docs-review.md) | Docs that claim more than the code does, found and fixed with evidence | Procedure (review pass) |
 | [vocabulary-standardization](vocabulary-standardization.md) | One concept under several names; retiring a term without half-renames | Procedure (rename + guard) |
 | [web-capture](web-capture.md) | A page as markdown that keeps the content and drops the boilerplate | Procedure (measured tool choice) |
@@ -32,6 +33,7 @@ One copy-paste prompt per recipe lives in [`prompts/`](prompts/). Each names its
 | [agentation-vite](agentation-vite.md) | [prompts/agentation-vite.md](prompts/agentation-vite.md) |
 | [openpencil-design](openpencil-design.md) | [prompts/openpencil-design.md](prompts/openpencil-design.md) |
 | [openspec-roadmap-sync](openspec-roadmap-sync.md) | [prompts/openspec-roadmap-sync.md](prompts/openspec-roadmap-sync.md) |
+| [roadmap-overview](roadmap-overview.md) | [prompts/roadmap-overview.md](prompts/roadmap-overview.md) |
 | [adversarial-docs-review](adversarial-docs-review.md) | [prompts/adversarial-docs-review.md](prompts/adversarial-docs-review.md) |
 | [vocabulary-standardization](vocabulary-standardization.md) | [prompts/vocabulary-standardization.md](prompts/vocabulary-standardization.md) |
 | [web-capture](web-capture.md) | [prompts/web-capture.md](prompts/web-capture.md) |

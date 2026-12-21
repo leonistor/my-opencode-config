@@ -5,6 +5,10 @@ that cannot drift, plus a roadmap that says what is *next* rather than what is
 *in flight*. **Do not use** for a repo where changes are not tracked in
 OpenSpec — a hand-written `ROADMAP.md` alone is cheaper.
 
+**For a read-only overview** of milestones, dependencies and what is next —
+without archiving or touching the seal — see
+[`roadmap-overview.md`](roadmap-overview.md).
+
 ## The split that makes it work
 
 OpenSpec can answer "what is built" and "what is in flight". It deliberately does
