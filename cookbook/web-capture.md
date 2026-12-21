@@ -143,3 +143,24 @@ instead of copying findings.
   renderer and a `<pre>`-aware extraction against these tables.
 - The chosen flags change: `--preset`, `--inline-data-media`, `--preprocess`,
   `--skip-images` and `--hidden-content` are the five that moved the numbers.
+
+### Reviewed alternative, not adopted: browse
+
+[`anomalyco/browse`](https://github.com/anomalyco/browse) (reviewed 2026-12-21) is
+a keyless MCP plus browser extension that drives your signed-in browser in
+background tabs — navigate, snapshot, `eval`, screenshot, network, PDF, and a
+handoff for logins and 2FA. It is active (stable v0.5.1, pushed 2026-12-21,
+~1.5k stars, MIT) and fits the gaps above: client-rendered pages, JS panels,
+authenticated pages.
+
+It was **not adopted**. `snapshot` is a compact outline with refs, not full prose;
+there is no coverage/noise metric and no `source.json` artifact, so the corpus
+schema and `measure.py` gate would still be needed. Installing it writes an MCP
+entry into the agent config plus a browser extension and auto-updates hourly —
+a real cost in a config whose MCP context is measured. The `playwriter` skill
+already covers JS-heavy sites and login walls for the session work this recipe
+excludes.
+
+Revisit when a capture target is authenticated or client-rendered and
+`playwriter` is not enough — then benchmark browse against these tables with
+`measure.py` before changing the loop above.
