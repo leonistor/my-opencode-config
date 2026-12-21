@@ -16,8 +16,8 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/gemini-4-argon",
-        "variant": "high",
+        "model": "opencode-go/minimax-m4",
+        "variant": "max",
         "skills": [
           "simplify"
         ],
@@ -59,8 +59,8 @@
         ]
       },
       "oracle": {
-        "model": "opencode-go/gemini-4-argon",
-        "variant": "high",
+        "model": "opencode-go/minimax-m4",
+        "variant": "max",
         "skills": [
           "simplify"
         ],

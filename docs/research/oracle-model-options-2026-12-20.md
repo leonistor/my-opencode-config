@@ -5,6 +5,12 @@
 > `oh-my-opencode-slim.json` as a trial for the rest of this billing cycle;
 > revert to `kimi-k3.1-pro @ high` at the 2026-12-26 reset if the burn is high.
 > See `../oh-my-opencode-slim-models.md` § Decision log.
+>
+> **Superseded 2026-12-21:** the trial burned **$15.79 in one day** (175 oracle
+> turns, ~$0.09/turn — on its catalogue vector, just expensive), so the owner
+> moved the oracle to **MiniMax M4 @ max** in both presets the next morning. It
+> ties Kimi on AA v5.0.2 (46.7 vs 46.6) at ~1/3 of the cost per turn. Revert
+> path remains `kimi-k3.1-pro @ high` if M4's capability disappoints.
 
 **Verdict.** One Go model is clearly more capable than Kimi K3.1 Pro:
 **Gemini 4 Argon @ high** (AA Intelligence Index v5.0.2 **50.5** vs Kimi's

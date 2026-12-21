@@ -37,7 +37,7 @@ scripts, and an HTTP endpoint for a statusline.
 
 ## Model selection — oracle lane (2026-12-13)
 
-> **Superseded 2026-12-20** — the oracle is now Gemini 4 Argon; see the 2026-12-20 section below.
+> **Superseded 2026-12-21** — the oracle is now MiniMax M4; see the 2026-12-21 section below.
 
 **Decision:** the oracle runs `opencode-go/kimi-k3.1-pro @ high` on Go Plus; `go-peak`
 keeps the same oracle. No new subscription.
@@ -60,8 +60,8 @@ keeps the same oracle. No new subscription.
 
 **Peak windows:** DeepSeek bills 2× Mon–Fri 01:00–04:00 and 06:00–10:00 UTC
 (03:00–06:00 and 08:00–12:00 EET). `go-peak` moves orchestrator/fixer to `hy4-flash`;
-the oracle was Kimi in both presets at 2026-12-13 (now Gemini 4 Argon; see the
-2026-12-20 section).
+the oracle was Kimi in both presets at 2026-12-13 (now MiniMax M4; see the
+2026-12-21 section).
 
 ## Model selection — oracle lane (2026-12-20)
 
@@ -84,7 +84,22 @@ burn is high.
   Argon retains requests 55 days and `zdr: false`; Kimi was 0-day/ZDR.
 - Full comparison, costs and wiring: `docs/research/oracle-model-options-2026-12-20.md`.
 
-## External tools
+## Model selection — oracle lane (2026-12-21)
+
+**Decision:** owner picked **MiniMax M4 @ max** for the oracle in both
+`opencode-go` and `go-peak` (supersedes the 2026-12-20 Argon trial — the burn was
+high). Revert path stays `kimi-k3.1-pro @ high` if M4's capability disappoints.
+
+- The Argon trial billed **$15.79 in one day** (175 oracle turns on 2026-12-20/21,
+  ~$0.09/turn, on its catalogue vector — just expensive) plus a $1.90 compaction;
+  at that pace it would exhaust its $60 limit before the 2026-12-26 reset.
+- MiniMax M4 ties Kimi on AA v5.0.2 (46.7 vs 46.6) at ~$0.019/turn on the measured
+  mix (~5× cheaper than Argon, ~1/3 of Kimi); full `low\|medium\|high\|xhigh\|max`
+  ladder, 1M ctx. `zdr:false` — verify privacy terms before sensitive oracle work.
+- Same day, fixed `scripts/lane-rates.ts`: it read only `openrouter.models` from the
+  models.dev cache, so every Go lane was skipped and the day reported "no warnings"
+  on a $16 bill. It now prices all providers (`provider/model` keyed).
+- Live meter on 12-21: see the usage endpoint; reset 2026-12-26 06:11 UTC.
 
 - https://basemind.ai/start/installation/ — if basemind is a no-go:
   - https://github.com/ZaxbyHub/opencode-swarm

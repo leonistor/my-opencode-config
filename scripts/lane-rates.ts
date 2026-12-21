@@ -19,6 +19,10 @@
  *
  * Catalogue vectors come from `~/.cache/opencode/models-dev.json`, the copy the
  * host itself resolves against; a `:floor` key falls back to its plain model.
+ * Every provider in the catalogue is read, keyed `provider/model` — models.dev
+ * ships `opencode-go` as a first-class provider, so the Go lanes price the same
+ * way the OpenRouter lanes do (the fix of 2026-12-21: the script used to read
+ * only `openrouter.models` and skipped every Go row).
  *
  * Usage:
  *   bun scripts/lane-rates.ts                  # last 7 days, all lanes
@@ -77,19 +81,28 @@ async function catalogue(): Promise<Map<string, Rate>> {
     );
     process.exit(2);
   }
-  const models = JSON.parse(text)?.openrouter?.models as Record<
+  const catalogue = JSON.parse(text) as Record<
     string,
-    { cost?: { input?: number; output?: number; cache_read?: number } }
+    { models?: Record<string, { cost?: { input?: number; output?: number; cache_read?: number } }> }
   >;
   const out = new Map<string, Rate>();
-  for (const [id, m] of Object.entries(models ?? {})) {
-    const c = m.cost;
-    if (!c || c.input == null || c.output == null) continue;
-    out.set(id, {
-      input: c.input,
-      output: c.output,
-      cache: c.cache_read ?? 0,
-    });
+  // Key by `provider/model` so a DB row's `model.id` + `model.providerID`
+  // resolves to the right vector. models.dev keys openrouter entries already
+  // provider-qualified (`deepseek/deepseek-v4.1-flash`) and opencode-go entries
+  // bare (`hy4-flash`), so compose on read.
+  for (const [provider, entry] of Object.entries(catalogue)) {
+    for (const [id, m] of Object.entries(entry?.models ?? {})) {
+      const c = m.cost;
+      if (!c || c.input == null || c.output == null) continue;
+      out.set(`${provider}/${id}`, {
+        input: c.input,
+        output: c.output,
+        cache: c.cache_read ?? 0,
+      });
+      // Also key the bare id: rows where `providerID` was not recorded still
+      // price when the model id is unambiguous.
+      if (!out.has(id)) out.set(id, out.get(`${provider}/${id}`)!);
+    }
   }
   return out;
 }
@@ -113,6 +126,7 @@ async function main() {
   const raw = db
     .query(
       `select json_extract(data,'$.agent') agent,
+              json_extract(data,'$.model.providerID') provider,
               json_extract(data,'$.model.id') model,
               json_extract(data,'$.model.variant') variant,
               json_extract(data,'$.tokens.input') i,
@@ -125,6 +139,7 @@ async function main() {
     )
     .all(sinceMs) as {
     agent: string | null;
+    provider: string | null;
     model: string | null;
     variant: string | null;
     i: number | null;
@@ -141,7 +156,10 @@ async function main() {
       skipped++;
       continue;
     }
-    const rate = rateFor(m.model, rates);
+    // Model ids in the DB are provider-bare (`hy4-flash`, `gemini-4-argon`);
+    // the catalogue is keyed `provider/model`, so compose when we have both.
+    const modelKey = m.provider ? `${m.provider}/${m.model}` : m.model;
+    const rate = rateFor(modelKey, rates);
     if (!rate) {
       skipped++;
       continue;
@@ -154,7 +172,7 @@ async function main() {
       skipped++;
       continue;
     }
-    const key = `${m.agent}|${m.model}|${m.variant ?? "default"}`;
+    const key = `${m.agent}|${m.provider ?? ""}|${m.model}|${m.variant ?? "default"}`;
     if (!lanes.has(key))
       lanes.set(key, {
         agent: m.agent,
