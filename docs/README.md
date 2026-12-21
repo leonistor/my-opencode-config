@@ -26,6 +26,7 @@ retitled after the fact; superseded status is marked here.
 | 2026-12-17 | [orchestrator-model-options-2026-12-17.md](research/orchestrator-model-options-2026-12-17.md) | Record — stay on `deepseek-v4.1-flash` |
 | 2026-12-20 | [oracle-model-options-2026-12-20.md](research/oracle-model-options-2026-12-20.md) | Current — oracle trial on Gemini 4 Argon |
 | 2026-12-20 | [cmux-notifications-and-prompt-search-2026-12-20.md](research/cmux-notifications-and-prompt-search-2026-12-20.md) | Record — scoped notifications fix and prompt search |
+| 2026-12-21 | [bun-development-skill-drift-2026-12-21.md](research/bun-development-skill-drift-2026-12-21.md) | Applied — installed skill restored to 1.5 and verified; root-cause follow-up open |
 
 ## Scripts
 
