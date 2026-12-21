@@ -69,6 +69,10 @@ few dollars — not the cache-read term, which is what these rows are for.
 | oracle — ds-v4-pro @ max (Go) | 78 | 0.4M | 0.02M | 4.1M | ~$0.42/mo of $60 |
 | nomoney OpenRouter lanes (its active week, 11-07…11) | 1,103 | 5.2M | 0.4M | 94M | ≈$1.10 cash for the week |
 
+The explorer row is a historical measurement of `muse-spark-1.3-contributor`,
+which Go stopped serving; the preset uses `muse-ember-1.1 @ low` since
+2026-12-21 (§ The `opencode-go` preset).
+
 - **Designer is the highest allowance-stress lane.** The figure is the
   >100k-context tier bound (Haiku reprices above 100k — cache read 0.05,
   output 2.50, cache write 0.625 per M as of 2026-11-07); one heavy day
@@ -194,7 +198,7 @@ been known not to reconcile.
 | --- | --- | --- | --- |
 | orchestrator | `opencode-go/deepseek-v4.1-flash` | `max` | Highest-token lane; cheapest cache read of any non-Contributor model ($0.003/M as of 2026-11-13), 1M ctx, vision, proven `low\|high\|max` ladder. Bills 2× in Go peak windows (see Gotchas). `max` since 2026-11-17 in intent, **applied 2026-12-07 via the model picker's remembered variant** (the preset cannot set it, and the root `model` key does not retain a variant) — same rates, more reasoning on the lane that drives every turn. |
 | oracle | `opencode-go/gemini-4-argon` | `high` | Highest Go score: 50.5 vs 46.6 (Kimi K3.1 Pro) on AA v5.0.2; 1M ctx, `low\|medium\|high`. Measured 124 turns/7d at 11.9k in / 1.6k out+reason / 88.9k cache per turn; ~$0.098/turn ≈ $53/mo = **88% of its $60 limit** at that pace, so a trial for the rest of this cycle (revert to Kimi at the 2026-12-26 reset if the burn is high). Google routes Argon to Carbon since 2026-12-15; Go still serves `gemini-4-argon` (canary 2026-12-20). |
-| explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Volume lane. Cheapest model in the catalogue on all three rates; the only cheap-tier model exposing `minimal`. **Contributes training data** — owner-accepted trade. Contributor tier stays off the lanes that write plans and code. |
+| explorer | `opencode-go/muse-ember-1.1` | `low` | Volume lane. Replaced `muse-spark-1.3-contributor` on 2026-12-21 after Go stopped serving it (subagent dispatch failed with "model not available"). Budget-tier successor in the same family, still exposing `minimal` and `low`; 0.07/0.35/0.002 per M on models.dev — cheaper input, same cache read, higher output than its predecessor. **Not contributor tier** — no training-data trade. Re-check recon quality if it feels weaker (AA 40.8). |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Multimodal UI work. Flat rates (0.15/0.60/0.015), full `low\|medium\|high\|xhigh\|max` ladder, **no context tier**, 1M ctx, $80 allowance — measured 4.1% of the allowance at the designer's own mix. Replaced `claude-haiku-5-5 @ medium` on 2026-11-26; see § Measured Go allowance for why. Haiku stays the polish-critical option if minimax's UI judgment disappoints. |
 | fixer | `opencode-go/deepseek-v4.1-flash` | `max` | Scoped implementation from a concrete plan; same cheap volume profile as the orchestrator, same peak windows. `max` since 2026-11-17 — the lane measured ~$1.4/mo, so the extra reasoning is nearly free against its $200 allowance. |
 
@@ -321,7 +325,7 @@ Full evidence note: `research/orchestrator-upgrade-2026-12-07.md`.
   `mimo-v2.6-flash` (no ladder, lowest cache-read in the catalogue, $120
   allowance — the `nomoney` designer pick) at 0.7%; `qwen3.8-flash` at 3.7% is
   toggle-only.
-- **Explorer cost:** `muse-spark @ minimal` trims further.
+- **Explorer cost:** `muse-ember @ minimal` trims further.
 - **Family diversity on the plan lane:** `minimax-m3.1-flash @ high` (flat
   rates, no peak row, no context tier, full ladder — the lane `lowmoney` ran
   before its retirement) or `mimo-v2.6-pro` (no ladder, $60 allowance). Both
@@ -341,7 +345,7 @@ catalogue with a `cost.multipliers` row — Mon–Fri 01:00–04:00 and 06:00–
 | --- | --- | --- | --- |
 | orchestrator | `opencode-go/hy4-flash` | `high` | Leaves the peak clock at 0.61× of ds-flash's flat rate: **same cache-read rate ($0.003)**, about half the input (0.07 vs 0.15) and output (0.281 vs 0.6). 1M ctx, 65k out, vision, no context tier, `training: false` + ZDR, same $200 Go Plus limit. Ladder is `none\|high` — `max` is not valid. Released 2026-11-30, so the plan lane is on trial (see below). |
 | oracle | `opencode-go/gemini-4-argon` | `high` | Flat-rate, so it does not move for the peak window; kept in step with the main preset. **Moved 2026-12-20** from `kimi-k3.1-pro @high` (same flat-rate); see the decision log. |
-| explorer | `opencode-go/muse-spark-1.3-contributor` | `low` | Unchanged — no peak row. |
+| explorer | `opencode-go/muse-ember-1.1` | `low` | Unchanged from the main preset — no peak row. |
 | designer | `opencode-go/minimax-m3.1-flash` | `medium` | Unchanged — no peak row. Its 0.015 cache read is also why it is *not* a plan-lane candidate. |
 | fixer | `opencode-go/hy4-flash` | `high` | Same swap as the orchestrator, for the same reason; its in-window burn is $1.7/mo. |
 
