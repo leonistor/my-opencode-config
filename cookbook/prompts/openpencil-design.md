@@ -7,8 +7,8 @@ Do a <wireframe | full design> pass in OpenPencil for <project> using ~/.config/
 
 Context: <the flow and screens needed, where the real text comes from, where the .fig should land>.
 
-1. State the mode and owner before starting: wireframe goes to @pencil with the restricted tool set; finished visual polish goes to @designer with the full surface; React implementation is neither. A wireframe stopping at polish is the handoff, not a failure.
-2. Check the desktop app is open with a document. If it is not, report it and stop — do not retry in a loop. Enable the MCP for this session with /mcps -> open-pencil -> connect, or use the project's full config entry for a durable change; a partial enabled override does not work in V2.
+1. State the mode and owner before starting: a wireframe is run by this session with the restricted tool set; finished visual polish goes to @designer with the full surface; React implementation is neither. A wireframe stopping at polish is the handoff, not a failure.
+2. Check the desktop app is open with a document. If it is not, report it and stop — do not retry in a loop. Enable the MCP for this session with /mcps -> open-pencil -> connect (wireframe denylist), or use the project's full config entry for a durable change; a partial enabled override does not work in V2. Full design needs a project entry that omits OPENPENCIL_MCP_DISABLED_TOOLS.
 3. After any OpenPencil upgrade, regenerate and verify the tool denylist; check it once with a design document and once with a slides document open.
 4. list_documents, then open_document docs/design/<slug>.fig or create_document + save_document. One file per project, one page per flow.
 5. Read the project before drawing: openspec/**, docs/design/*.md, the data types or fixtures, existing components and routes.

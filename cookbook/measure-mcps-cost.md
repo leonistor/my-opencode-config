@@ -36,9 +36,11 @@
 - **Disabled vs connected, project vs global, per-agent** — `"disabled": true` costs 0;
   `/mcps` → connect is runtime state (resets on service restart/reload) and does not edit
   config. A project's `.opencode/opencode.jsonc` merges over the global file; same-name
-  server replaces wholesale. omo-slim `mcps` lists compile to per-agent allow/deny rules,
-  so a connected server can be hidden (and its instructions omitted) for agents denied
-  all its tools (`context7`: denied to orchestrators, allowed to `explorer`).
+  server replaces wholesale. Per-agent `agents.<id>.permissions` rules with `<server>_*`
+  actions allow or deny a server's tools, so a connected server can be hidden (and its
+  instructions omitted) for agents denied all its tools (`context7`: denied on
+  orchestrator/oracle/designer/fixer, allowed on `explorer`). oh-my-opencode-slim 3.0.10
+  removed the preset `mcps`/`skills` lists that used to compile to these rules.
 - **Estimates** — this recipe uses OpenCode's own estimator (chars/4 for text, chars/3.5
   for tool JSON), which matches `/context`; a provider tokenizer differs by a few percent.
 
@@ -65,9 +67,14 @@ bill or to estimate tool-call output: it measures the standing prompt cost from
 - **`disabled: true`.** Zero. `/mcps` connect is runtime state: it does not edit config and
   resets on a service restart or config reload.
 - **Per-agent filters.** A server's instructions are omitted when an agent's permissions
-  deny every one of its tools. omo-slim presets compile each agent's `mcps` list (`!context7`
-  on every orchestrator preset; `context7` + `gh_grep` only on `explorer`; `open-pencil`
-  only on `pencil`), while built-in `plan`/`build` sessions are not managed by omo-slim.
+  deny every one of its tools. Since oh-my-opencode-slim 3.0.10 the per-agent `mcps`/`skills`
+  arrays in `oh-my-opencode-slim.json` are removed; access is native
+  `agents.<id>.permissions` rules in `opencode.jsonc` (`<server>_*` actions). On this host
+  `context7_*` is denied on orchestrator, oracle, designer and fixer; `gh_grep_*` and `exa_*`
+  are denied on oracle, designer and fixer (`exa_*` also on explorer; `gh_grep_*` is allowed
+  on orchestrator and explorer); `open-pencil_*` is denied on oracle, explorer and fixer and
+  allowed on orchestrator and designer. Built-in `plan`/`build` sessions see every enabled
+  server.
 - **Plugin-registered servers are not in the config file.** On this host
   `@upstash/context7-opencode` registers `context7` and `oh-my-opencode-slim` registers
   `gh_grep`; `opencode mcp list` shows them, but `opencode.jsonc` does not. Pass
@@ -218,7 +225,8 @@ Takeaways:
   `opencode.jsonc` entry on this host. `opencode mcp list` is the cross-check; `--add` brings
   them into the table.
 - **Config-enabled is not session-paid.** Instructions are omitted only when an agent's
-  permissions deny every tool; omo-slim presets and the agent's `mcps` list change the bill.
+  permissions deny every tool; native agent permission rules (formerly omo-slim's `mcps`
+  lists) change the bill.
   Verify against a live session rather than summing the table blindly.
 - **Tool counts drift.** `chrome-devtools` logged 3, 33 and 37 tools across versions, and
   OpenPencil's count depends on its env denylist and document type; ZenNotes is 52. Re-run

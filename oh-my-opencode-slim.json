@@ -5,109 +5,55 @@
     "opencode-go": {
       "orchestrator": {
         "model": "opencode-go/deepseek-v4.1-flash",
-        "variant": "max",
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*",
-          "!context7",
-          "!open-pencil"
-        ]
+        "variant": "max"
       },
       "oracle": {
         "model": "opencode-go/minimax-m4",
-        "variant": "max",
-        "skills": [
-          "simplify"
-        ],
-        "mcps": []
+        "variant": "max"
       },
       "explorer": {
         "model": "opencode-go/muse-ember-1.1",
-        "variant": "low",
-        "skills": [],
-        "mcps": [
-          "context7",
-          "gh_grep"
-        ]
+        "variant": "low"
       },
       "designer": {
         "model": "opencode-go/minimax-m3.1-flash",
-        "variant": "medium",
-        "skills": [],
-        "mcps": []
+        "variant": "medium"
       },
       "fixer": {
         "model": "opencode-go/deepseek-v4.1-flash",
-        "variant": "max",
-        "skills": [],
-        "mcps": []
+        "variant": "max"
       }
     },
     "go-peak": {
       "orchestrator": {
         "model": "opencode-go/hy4-flash",
-        "variant": "high",
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*",
-          "!context7",
-          "!open-pencil"
-        ]
+        "variant": "high"
       },
       "oracle": {
         "model": "opencode-go/minimax-m4",
-        "variant": "max",
-        "skills": [
-          "simplify"
-        ],
-        "mcps": []
+        "variant": "max"
       },
       "explorer": {
         "model": "opencode-go/muse-ember-1.1",
-        "variant": "low",
-        "skills": [],
-        "mcps": [
-          "context7",
-          "gh_grep"
-        ]
+        "variant": "low"
       },
       "designer": {
         "model": "opencode-go/minimax-m3.1-flash",
-        "variant": "medium",
-        "skills": [],
-        "mcps": []
+        "variant": "medium"
       },
       "fixer": {
         "model": "opencode-go/hy4-flash",
-        "variant": "high",
-        "skills": [],
-        "mcps": []
+        "variant": "high"
       }
     },
     "nomoney": {
       "orchestrator": {
         "model": "opencode-go/deepseek-v4.1-flash",
-        "variant": "high",
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*",
-          "!context7",
-          "!open-pencil"
-        ]
+        "variant": "high"
       },
       "oracle": {
         "model": "openrouter/z-ai/glm-5.3",
-        "variant": "high",
-        "skills": [
-          "simplify"
-        ],
-        "mcps": []
+        "variant": "high"
       },
       "explorer": {
         "model": [
@@ -119,17 +65,10 @@
             "id": "mistral/mistral-small-2603",
             "variant": "none"
           }
-        ],
-        "skills": [],
-        "mcps": [
-          "context7",
-          "gh_grep"
         ]
       },
       "designer": {
-        "model": "opencode-go/mimo-v2.6-flash",
-        "skills": [],
-        "mcps": []
+        "model": "opencode-go/mimo-v2.6-flash"
       },
       "fixer": {
         "model": [
@@ -141,9 +80,7 @@
             "id": "mistral/mistral-small-2603",
             "variant": "high"
           }
-        ],
-        "skills": [],
-        "mcps": []
+        ]
       }
     },
     "openrouter": {
@@ -158,15 +95,7 @@
             "variant": "high"
           }
         ],
-        "variant": "high",
-        "skills": [
-          "*"
-        ],
-        "mcps": [
-          "*",
-          "!context7",
-          "!open-pencil"
-        ]
+        "variant": "high"
       },
       "oracle": {
         "model": [
@@ -179,11 +108,7 @@
             "variant": "high"
           }
         ],
-        "variant": "high",
-        "skills": [
-          "simplify"
-        ],
-        "mcps": []
+        "variant": "high"
       },
       "explorer": {
         "model": [
@@ -195,12 +120,7 @@
             "id": "openrouter/xiaomi/mimo-v2.6-flash"
           }
         ],
-        "variant": "low",
-        "skills": [],
-        "mcps": [
-          "context7",
-          "gh_grep"
-        ]
+        "variant": "low"
       },
       "designer": {
         "model": [
@@ -212,9 +132,7 @@
             "id": "openrouter/xiaomi/mimo-v2.6-flash"
           }
         ],
-        "variant": "medium",
-        "skills": [],
-        "mcps": []
+        "variant": "medium"
       },
       "fixer": {
         "model": [
@@ -226,27 +144,8 @@
             "id": "openrouter/xiaomi/mimo-v2.6-flash"
           }
         ],
-        "variant": "high",
-        "skills": [],
-        "mcps": []
+        "variant": "high"
       }
-    }
-  },
-  "agents": {
-    "pencil": {
-      "description": "Builds OpenPencil wireframes and component skeletons, filled with text from project data",
-      "inheritModelFrom": "orchestrator",
-      "skills": [],
-      "mcps": [
-        "open-pencil"
-      ],
-      "permission": {
-        "edit": {
-          "*": "deny",
-          "docs/design/**": "allow"
-        }
-      },
-      "orchestratorPrompt": "@pencil — OpenPencil wireframes and component skeletons. Delegate: new screen or flow layouts, component anatomy and variants, populating frames with real text from project data (fixtures, types, specs). Don't: visual polish or finished prototypes (@designer), React implementation (@fixer), architecture (@oracle). Needs the OpenPencil desktop app open with a document."
     }
   }
 }

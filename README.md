@@ -29,8 +29,7 @@ setup, verification and the traps already met. Index and writing conventions:
 | --- | --- |
 | `opencode.jsonc` | Providers, plugins, policies, permissions |
 | `cli.json` | TUI: theme, `attention` (notifications, sound), session display |
-| `oh-my-opencode-slim.json` | Model presets: `opencode-go` (active), `go-peak`, `openrouter`, `nomoney`; custom agents |
-| `oh-my-opencode-slim/` | Agent prompts; `pencil.md` is the wireframe agent |
+| `oh-my-opencode-slim.json` | Model presets: `opencode-go` (active), `go-peak`, `openrouter`, `nomoney` |
 | `opencode-mem.jsonc` | Memory tuning: embeddings, capture lane, scope, retention |
 | `scripts/model-table.ts` | Backs `/suggest-models <preset>` |
 | `scripts/lane-rates.ts` | What each lane actually paid, vs its catalogue vector |
@@ -78,15 +77,6 @@ pinned sessions resolvable. Measurement, endpoint tables and the decision log:
   in chat. `openspec validate <name> --strict` before calling work done.
 - **Options before adoption** — package research ends with candidates,
   trade-offs and a recommendation; I pick, then it gets integrated.
-
-### `pencil` — wireframes
-
-A global subagent that builds wireframes and component skeletons in OpenPencil:
-structure, hierarchy, real text from project data, no polish. Artifacts are
-`docs/design/<slug>.fig` plus a PNG check; the component map comes back in its
-reply. It needs the OpenPencil desktop app open with a document, and it is the
-only agent allowed to call the `open-pencil` MCP server. Setup, tool selection
-and the handoff: [cookbook/openpencil-design.md](cookbook/openpencil-design.md).
 
 ## Plugins
 

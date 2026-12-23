@@ -46,8 +46,11 @@ As of oh-my-opencode-slim 3.0.5 the `librarian` agent was merged into
 | explorer | Codebase recon plus external docs / GitHub research (read-only) | High — high volume | Fast, cheap, large context; context7 + gh_grep MCPs |
 | designer | UI/UX implementation and visual polish | Medium | UI judgment + frontend codegen; vision |
 | fixer | Scoped implementation from a concrete plan | High — high volume | Reliable coding, cheap |
-| pencil | Wireframes in OpenPencil (custom agent, `agents.pencil`) | Medium — only while a UI is being shaped | Vision (reads its own exported PNG) + the `open-pencil` MCP. `inheritModelFrom: "orchestrator"`, so it bills the plan lane — no per-preset pin to keep in sync |
 | observer | Reads images for a non-vision orchestrator | n/a | Vision; unconfigured in every preset — each orchestrator pick declares image input |
+
+The custom `pencil` agent was removed on 2026-12-23; OpenPencil work now follows
+`cookbook/openpencil-design.md` in the session running the pass (or `@designer`
+for full design).
 
 ## Measured usage — last 30 days (2026-11-13)
 
@@ -393,7 +396,7 @@ choice ($9.1 vs $10.8) with no ladder at all.
 `/preset` binds the **session's team**; a TUI session's selected model still
 wins for the primary agent (2026-12-07). So in the window:
 
-1. `/preset go-peak` — fixer, oracle, explorer, designer and `pencil`.
+1. `/preset go-peak` — fixer, oracle, explorer and designer.
 2. Switch the session model to `opencode-go/hy4-flash` — the orchestrator is
    73–88% of the two lanes' burn, so this is the step that matters.
 
@@ -995,3 +998,16 @@ history (`git log --follow -- docs/oh-my-opencode-slim-models.md`).
   read only `openrouter.models` from the models.dev cache, so every Go lane was
   skipped and the day reported "no warnings" on a $16 bill; it now prices all
   providers (`provider/model` keyed) and the oracle lane reports ratio 1.0.
+- **2026-12-23 — oh-my-opencode-slim 3.0.10: `pencil` agent removed; preset
+  `mcps`/`skills` arrays replaced by native permissions.** The 3.0.9 → 3.0.10
+  update failed every session at plugin load with `UnsupportedHostConfigError:
+  agents.pencil.permission was removed`; 3.0.10 also strips per-agent
+  `skills`/`mcps` arrays from `oh-my-opencode-slim.json`. Removed the unused
+  custom `pencil` agent and its prompt (`oh-my-opencode-slim/pencil.md`);
+  OpenPencil work now follows `cookbook/openpencil-design.md` in the current
+  session instead. Preserved the old MCP scoping with native
+  `agents.<id>.permissions` rules in `opencode.jsonc` (`context7_*` denied on
+  orchestrator/oracle/designer/fixer; `gh_grep_*` on oracle/designer/fixer;
+  `exa_*` on explorer/oracle/designer/fixer; `open-pencil_*` on
+  oracle/explorer/fixer). Verified the plugin config loads clean on 3.0.10 with
+  zero warnings.

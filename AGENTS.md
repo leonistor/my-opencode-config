@@ -67,11 +67,12 @@ Standing preferences for projects I own.
 - **Grilling is opt-in.** `grill-me` and `grill-with-change` are separate skills (`/grill`,
   `/grill-change`), run only when I ask. Never require them before submitting a plan, and never
   inject a grilling round into an OpenSpec change on your own.
-- **Wireframes go through `@pencil`.** Screen and flow layouts, component skeletons and the text
-  that fills them are built in OpenPencil, in `docs/design/<slug>.fig`, before any `.tsx` is
-  written. `pencil` is a global subagent (every project, like OpenSpec) that returns a component
+- **Wireframes go through the OpenPencil recipe.** Screen and flow layouts, component skeletons
+  and the text that fills them are built in OpenPencil, in `docs/design/<slug>.fig`, before any
+  `.tsx` is written. There is no dedicated `pencil` subagent: the session runs the pass itself
+  from `cookbook/openpencil-design.md` (with the `open-pencil` skill) and returns a component
   map; it needs the OpenPencil desktop app open with a document. The `open-pencil` MCP ships
-  **disabled** — enable it for the session (`/mcps` → connect) before delegating, and leave it
+  **disabled** — enable it for the session (`/mcps` → connect) before starting, and leave it
   off afterwards. To enable it permanently in one project, repeat the full server entry under
   `mcp.servers.open-pencil` in that project's opencode config with no `disabled` flag: V2
   replaces a same-name entry wholesale, so a bare `{ "enabled": true }` override is silently

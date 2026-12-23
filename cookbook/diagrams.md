@@ -15,7 +15,7 @@ deliberately not the default.
   overview" below). Skip it for Astro/MDX-only sites, single-module repos or
   flat script folders where it draws no useful arrows.
 - **Do not use** for pixel-perfect design, wireframes or finished prototypes
-  (`@pencil` / `@designer` own those); for spatial or byte-layout content where
+  (`cookbook/openpencil-design.md` / `@designer` own those); for spatial or byte-layout content where
   position carries meaning (plain ASCII is cheaper); or when pinned comments on
   individual diagram parts matter more than GitHub rendering — that is the
   separately installed Plannotator `diagram` skill, not this default.

@@ -10,7 +10,7 @@ One source of icons per surface, chosen before the first import. The agent side 
 
 - **Use** when adding, finding, replacing or reviewing UI icons in an app the agent edits — especially Astro or React, and especially when the agent must pick the exact icon name.
 - **Use** when an existing project already has an icon library and the question is whether to keep, extend or replace it.
-- **Do not use** for illustrations or stock art (`freeicon-mcp` in `siterr` owns that), favicons/app icons/brand assets, or custom pixel-perfect glyphs (`@pencil` / `@designer`). Do not use for diagrams — that is `cookbook/diagrams.md`.
+- **Do not use** for illustrations or stock art (`freeicon-mcp` in `siterr` owns that), favicons/app icons/brand assets, or custom pixel-perfect glyphs (`cookbook/openpencil-design.md` / `@designer`). Do not use for diagrams — that is `cookbook/diagrams.md`.
 - **Vocabulary, settled early:** **Master Icons** = `icons.master.co` / `master-co/icons` / npm `@master/icons-*`. It is **not** "Mastericons" (`mastericons.com`), a different product with its own MCP server. "Icon" (a monochrome UI glyph) is not "illustration" (a scene/art asset) and not a "brand mark" (fixed logo geometry, with its own notices).
 
 ## What the research actually found (2026-12-18)
@@ -64,13 +64,31 @@ project; the recipe names a default so agents do not improvise one each time.
 - Copy the shipped agent skill into the project, not the global skills root, following `cookbook/project-skills.md`:
   `cp -R node_modules/@master/icons/skills/master-icons .opencode/skills/master-icons`
   and commit it. Keep `~/.agents/skills` and `~/.config/opencode/skills` untouched.
-- Grant local skills to the agents that write UI in the project's
-  `.opencode/oh-my-opencode-slim.json`, under root `agents`:
-  `"fixer": { "skills_include_local": true }` and
-  `"designer": { "skills_include_local": true }`. This schema field adds valid
-  skills from the project `.opencode/skills/**/SKILL.md` trees to those agents;
-  the narrower `skills_add: ["master-icons"]` grant also exists. Leave the
-  orchestrator lean. Grant and prompt edits need a host reload to take effect.
+- **No grant needed.** oh-my-opencode-slim 3.0.10 removed `skills_include_local`
+  and `skills_add` from `oh-my-opencode-slim.json`; OpenCode discovers project
+  skills from `.opencode/skills/` automatically and the base policy allows them.
+  If the project denies skills with a `skill.use` policy or an agent rule, allow
+  `master-icons` for the UI-writing agents in the project's
+  `.opencode/opencode.jsonc`:
+
+  ```jsonc
+  "agents": {
+    "fixer": {
+      "permissions": [
+        { "action": "skill", "resource": "master-icons", "effect": "allow" },
+      ],
+    },
+    "designer": {
+      "permissions": [
+        { "action": "skill", "resource": "master-icons", "effect": "allow" },
+      ],
+    },
+  }
+  ```
+
+  Everything is allowed by default; to keep the skill to the UI-writing agents,
+  add the allows above and deny `master-icons` on `orchestrator`. Grant and
+  prompt edits need a host reload to take effect.
 - If `better-icons` is needed beside the shipped skill, install the CLI globally
   (`bun add -g better-icons`) and skip its MCP setup unless a session is
   search-heavy.
@@ -109,7 +127,7 @@ project; the recipe names a default so agents do not improvise one each time.
 - **Licence notices.** Master Icons' adapted drawings and brand marks need their notices when redistributed; Lucide has no brand logos.
 - **Name collision.** `icons.master.co` ≠ `mastericons.com`; `@master/icons-*` is the real npm family.
 - **New-library risk.** Master Icons is ~1 month old; re-check releases and maintenance before making it a multi-project standard.
-- **Skill not visible to an agent.** `skills_include_local: true` on the UI-writing agents is what grants project-local skills; grant edits need a host reload. Do not conclude the skill is broken from a session started before the edit.
+- **Skill not visible to an agent.** OpenCode discovers `.opencode/skills/` automatically (omo-slim 3.0.10 removed `skills_include_local`/`skills_add`); a `skill.use` policy or an agent deny rule can block activation. Restore it with an `agents.<id>.permissions` rule `{ "action": "skill", "resource": "master-icons", "effect": "allow" }` in the project's `.opencode/opencode.jsonc`; grant edits need a host reload. Do not conclude the skill is broken from a session started before the edit.
 - **MCP context cost.** Prefer the skill + CLI over an icon MCP server for ordinary work.
 
 ## Project knobs
@@ -117,4 +135,4 @@ project; the recipe names a default so agents do not improvise one each time.
 - The one library and adapter (and whether existing libraries stay for legacy screens).
 - Default optical size and corner style; fixed vs dynamic entry.
 - Discovery tool: shipped skill/CLI vs Iconify `better-icons`; whether an MCP is justified.
-- Which omo-slim agents receive the skill (`fixer`, `designer`, or also `orchestrator`).
+- Which agents get the skill (base permissions allow all; restrict with `agents.<id>.permissions` or a `skill.use` policy if needed).
