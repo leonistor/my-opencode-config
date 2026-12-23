@@ -263,6 +263,7 @@ In a `:::question` block, keep the choices in their natural order and never move
 
 The person's own rules for how you work with them and use the Plannotator Inbox. They come from the person, so where they differ from the lines above (being proactive included), follow these. When one lets you skip a question, act, and say which rule you followed:
 Refer to Plannotator reviews by their URL link only, never the pn-... session id.
+During this session, commits in siterr are pre-authorized; still never push without explicit words.
 <!-- plannotator-inbox:end -->
 
 ## Plannotator: my intent (2026-11-03)
