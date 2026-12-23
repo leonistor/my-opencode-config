@@ -203,9 +203,11 @@ Takeaways:
   (catalog lines only: 6 + 4 + 5 + 4) even though their 50 tools hide ~20k direct schema
   tokens behind Code Mode. Code Mode hides schema cost; it does not defer the instruction
   or catalog cost for a session that has the servers connected.
-- `context7` is excluded from the orchestrator preset (`!context7`), so an orchestrator
-  session pays ~176 tokens (exa + gh_grep + project four); `explorer`'s allowlist is only
-  context7 + gh_grep (~495). Built-in plan/build sessions see all enabled servers.
+- `context7` is denied on `orchestrator`/`oracle`/`designer`/`fixer` via native
+  `agents.<id>.permissions` in `opencode.jsonc` (3.0.10 replaced the old preset
+  `!context7` syntax), so an orchestrator session pays ~176 tokens (exa + gh_grep
+  + project four); `explorer`'s remaining MCPs are context7 + gh_grep (~495).
+  Built-in plan/build sessions see all enabled servers.
 - `kaneo` returned `HTTP 401: Missing or invalid token — needs OAuth sign-in`; the probe
   could not measure its 42 tools (log-recorded) while disconnected. Its recipe estimates
   ~7–8k tokens with `codemode:false`; sign in and rerun while connected for the real row.

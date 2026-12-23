@@ -11,9 +11,9 @@ import { Plugin } from "@opencode/plugin/tui"
  * the wrong workspace.
  *
  * This version keeps the same events and wording but only alerts for sessions
- * this TUI owns: the session currently on screen (or its root session) and a
- * session this TUI has shown while a turn was running. Pair it with
- * `"plugins": ["-opencode.notifications"]` in cli.json.
+ * this TUI owns: the session currently on screen (or its root session), plus a
+ * root this TUI was showing when a turn started, held until that turn ends.
+ * Pair it with `"plugins": ["-opencode.notifications"]` in cli.json.
  */
 export default Plugin.define({
   id: "personal.notifications-scoped",
@@ -37,20 +37,23 @@ export default Plugin.define({
       return route?.type === "session" ? rootOf(route.sessionID) : undefined
     }
 
-    const rememberViewed = () => {
-      const current = viewedRoot()
-      if (current) ownedRoots.add(current)
-    }
-
     const owns = (sessionID: string): boolean => {
       const root = rootOf(sessionID)
       return root === viewedRoot() || ownedRoots.has(root)
     }
 
-    // The router is not documented as event-driven; polling keeps a session
-    // owned after the user moves to the home screen mid-turn.
-    const timer = setInterval(rememberViewed, 1000)
-    rememberViewed()
+    // Release a root once its turn finishes (and no child is still running), so
+    // a TUI stops alerting for sessions it merely displayed earlier.
+    const release = (sessionID: string) => {
+      const root = rootOf(sessionID)
+      if (viewedRoot() === root) return
+      try {
+        if (context.data.session.status(root) === "running" || hasRunningChild(root)) return
+      } catch {
+        // Root no longer resolvable — drop ownership below.
+      }
+      ownedRoots.delete(root)
+    }
 
     const notify = (sessionID: string, message: string, sound: string, title?: string) => {
       if (!owns(sessionID)) return
@@ -105,30 +108,40 @@ export default Plugin.define({
       }),
       context.data.on("permission.replied", (event) => permissions.delete(event.data.requestID)),
       context.data.on("session.execution.started", (event) => {
-        rememberViewed()
         clearExecution(event.data.sessionID)
+        // Claim only a session this TUI is showing when its turn starts, so a
+        // second TUI never inherits ownership of the same root.
+        if (owns(event.data.sessionID)) ownedRoots.add(rootOf(event.data.sessionID))
       }),
       context.data.on("session.execution.succeeded", (event) => {
         const sessionID = event.data.sessionID
         if (!context.data.session.get(sessionID)?.parentID && hasRunningChild(sessionID)) return
         finish(sessionID)
+        release(sessionID)
       }),
-      context.data.on("session.execution.interrupted", (event) => finish(event.data.sessionID)),
+      context.data.on("session.execution.interrupted", (event) => {
+        finish(event.data.sessionID)
+        release(event.data.sessionID)
+      }),
       context.data.on("session.execution.failed", (event) => {
         const sessionID = event.data.sessionID
-        if (!owns(sessionID)) return
-        if (done.has(sessionID)) return
-        if (running.has(sessionID)) return finish(sessionID)
-        running.add(sessionID)
-        if (!["provider.free-limit", "provider.go-limit", "provider.go-access"].includes(event.data.error.type))
-          notify(sessionID, event.data.error.message, "error")
-        context.ui.toast.show({ sessionID, title: "Session failed", message: event.data.error.message, variant: "error" })
-        finish(sessionID)
+        const owned = owns(sessionID)
+        if (owned && !done.has(sessionID)) {
+          if (running.has(sessionID)) {
+            finish(sessionID)
+          } else {
+            running.add(sessionID)
+            if (!["provider.free-limit", "provider.go-limit", "provider.go-access"].includes(event.data.error.type))
+              notify(sessionID, event.data.error.message, "error")
+            context.ui.toast.show({ sessionID, title: "Session failed", message: event.data.error.message, variant: "error" })
+            finish(sessionID)
+          }
+        }
+        if (owned) release(sessionID)
       }),
     ]
 
     return () => {
-      clearInterval(timer)
       for (const stop of stops) stop()
     }
   },

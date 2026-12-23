@@ -101,6 +101,8 @@ high). Revert path stays `kimi-k3.1-pro @ high` if M4's capability disappoints.
   on a $16 bill. It now prices all providers (`provider/model` keyed).
 - Live meter on 12-21: see the usage endpoint; reset 2026-12-26 06:11 UTC.
 
+## Other leads (not adopted)
+
 - https://basemind.ai/start/installation/ — if basemind is a no-go:
   - https://github.com/ZaxbyHub/opencode-swarm
   - https://github.com/darrenhinde/OpenAgentsControl

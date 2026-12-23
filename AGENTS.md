@@ -139,7 +139,7 @@ text.
 
 ## Tools Provided
 
-Use pty_spawn for any task that needs to run in the background, is long-running, requires interactive input later, or should persist beyond the current response. Use the built-in bash tool ONLY for quick synchronous commands that complete immediately (ls, git status, cat, echo, etc.).
+Use pty_spawn for any task that needs to run in the background, is long-running, requires interactive input later, or should persist beyond the current response. Use the built-in shell tool ONLY for quick synchronous commands that complete immediately (ls, git status, cat, echo, etc.).
 
 | Tool        | Description                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------- |
@@ -184,20 +184,21 @@ fast tool silently returns nothing.
 - `opencode-pty@0.4.0`'s V2 setup registers its commands but not its tools, so `pty_spawn`/`pty_write`/`pty_read`/`pty_list`/`pty_kill` are silently missing — issue #86; the fix, PR #61, is on `main` only.
 - `opencode-pty@0.4.0`'s V2 adapter wires no exit notifier, so `notifyOnExit: true` silently never sends `<pty_exited>` — issue #90. PR #61's notifier is on `main` but its message id fails V2's `msg_` validation until PR #89 lands; the wrapper supplies a valid id.
 
-`index.ts` keeps the package's `setup`, adds `ctx.tool.transform(...)` for the five tools (mirroring upstream `registerV2Tools`), and installs a V2 session notifier. Remove the wrapper when a release contains #84 (or #88, which adopts it) and #89; #61 is already on `main`. Until PR #88, the V2 path wires no permission authorizer, so `pty_spawn`/`pty_write` bypass `permission.bash` deny/ask rules — treat a pty command as already approved.
+`index.ts` keeps the package's `setup`, adds `ctx.tool.transform(...)` for the five tools (mirroring upstream `registerV2Tools`), and installs a V2 session notifier. Remove the wrapper when a release contains #84 (or #88, which adopts it) and #89; #61 is already on `main`. Until PR #88, the V2 path wires no permission authorizer, so `pty_spawn`/`pty_write` bypass V2 `permissions` / `shell` deny/ask rules — treat a pty command as already approved.
 
 ### notifications-scoped — per-TUI notifications on the shared server
 
 OpenCode's built-in TUI plugin `opencode.notifications` alerts for every
 session event on the shared `opencode serve --service` stream, with no
-ownership check (anomalyco/opencode#51014, still open in 2.6.5). With several
+ownership check (anomalyco/opencode#51014, still open in 2.6.7; PR #51018
+unmerged on `dev`). With several
 OpenCode TUIs attached, one session's completion rings every unfocused TUI,
 and cmux attributes each terminal's OSC notification to that terminal's
 workspace — so the banner lands in the wrong workspace and its click opens the
 wrong pane. `plugins/notifications-scoped/tui.ts` (id
 `personal.notifications-scoped`) is a replacement with the same handlers,
-wording, sounds and child-session guard, gated to the root of the session this
-TUI is showing (or has shown while a turn was running); `cli.json` disables
+wording, sounds and child-session guard, gated to the root of a session this
+TUI is showing when its turn starts and released when that turn ends; `cli.json` disables
 the built-in with `"plugins": ["oh-my-opencode-slim", "-opencode.notifications"]`.
 It is a TUI-only plugin: new TUI processes pick it up, the service host needs
 no restart. Undo: delete `plugins/notifications-scoped/` and drop the
@@ -236,13 +237,17 @@ Load a skill with the built-in `skill` tool before starting matching work:
 
 ### Skills that are not loaded
 
-Stack skills (Astro, shadcn, uv, ast-grep, Playwright-style browsing, research
-packs) are **not** global: they live in `/Users/leo/.agents/skills-available/`,
+OpenCode scans `/Users/leo/.agents/skills` (asm-managed). The stack skills
+**already loaded globally** there are `ast-grep`, `bun-development`,
+`extract-design`, `frontend-design`, `python-design-patterns` and `shadcn`; their
+loaded copy is authoritative, and curated source copies under `skills-available`
+may lag. Other stack skills (Astro, uv, Playwright-style browsing, research packs)
+are **not** global: they live in `/Users/leo/.agents/skills-available/`,
 catalogued in its `INDEX.md`, and cost nothing until a project installs one into
 `.opencode/skills/`. When a project needs a capability no listed skill covers,
 check the catalogue before improvising, and follow
 `/Users/leo/.config/opencode/cookbook/project-skills.md` — copy into the project,
-never into the global config.
+never add another global copy.
 
 <!-- plannotator-inbox:start v14 · added by Plannotator. Remove it in the Inbox's Settings or with `plannotator uninstall` -->
 ## Plannotator Inbox

@@ -34,6 +34,9 @@
  * Reading it: a lane near 1.00 is on the catalogue vector; a cheap order pin
  * sits under 1.0; >1.5 means the router moved it to a pricier endpoint. The
  * pin on 2026-11-25 sampled 1.09; Wafer weeks sampled 2.5–2.9.
+ * Subscription/Go rows bill `cost = 0` and have no per-message ratio: they
+ * still count toward cash and token totals, but are excluded from ratio stats
+ * and warnings (reported as `unpricedShare` so a 0 median never reads as cheap).
  *
  * Exit code: 0 always (a warning is printed, not encoded — this runs beside
  * `model-table.ts` in a morning check, where a non-zero exit means nothing).
@@ -71,7 +74,18 @@ function parseArgs(argv: string[]): Args {
 
 type Rate = { input: number; output: number; cache: number };
 type Msg = { i: number; o: number; c: number; cost: number; ratio: number };
-type Lane = { agent: string; model: string; variant: string; msgs: Msg[] };
+type Lane = {
+  agent: string;
+  model: string;
+  variant: string;
+  msgs: Msg[]; // priced rows only — the ones with a billed/catalogue ratio
+  total: number; // all counted rows, priced and unpriced
+  unpriced: number; // cost === 0 with non-zero tokens (subscription rows)
+  cash: number;
+  ti: number;
+  to: number;
+  tc: number;
+};
 
 async function catalogue(): Promise<Map<string, Rate>> {
   const text = await Bun.file(CATALOGUE).text().catch(() => null);
@@ -179,8 +193,27 @@ async function main() {
         model: m.model,
         variant: m.variant ?? "default",
         msgs: [],
+        total: 0,
+        unpriced: 0,
+        cash: 0,
+        ti: 0,
+        to: 0,
+        tc: 0,
       });
-    lanes.get(key)!.msgs.push({ i, o, c, cost: m.cost, ratio: m.cost / list });
+    const lane = lanes.get(key)!;
+    lane.total++;
+    lane.cash += m.cost;
+    lane.ti += i;
+    lane.to += o;
+    lane.tc += c;
+    // cost === 0 on a row with tokens means a subscription/zero-bill lane, not
+    // a 0x catalogue ratio. Folding it into the median would silence the
+    // tripwire on exactly the Go lanes that bill $0 per message.
+    if (m.cost === 0) {
+      lane.unpriced++;
+    } else {
+      lane.msgs.push({ i, o, c, cost: m.cost, ratio: m.cost / list });
+    }
   }
 
   const out: unknown[] = [];
@@ -194,10 +227,7 @@ async function main() {
       !lane.model.includes(needle)
     )
       continue;
-    const cash = msgs.reduce((s, m) => s + m.cost, 0);
-    const ti = msgs.reduce((s, m) => s + m.i, 0);
-    const to = msgs.reduce((s, m) => s + m.o, 0);
-    const tc = msgs.reduce((s, m) => s + m.c, 0);
+    const { cash, ti, to, tc, total, unpriced } = lane;
     const perMsg = msgs.map((m) => m.cost).sort((a, b) => a - b);
     const ratios = msgs.map((m) => m.ratio).sort((a, b) => a - b);
     const n = msgs.length;
@@ -208,12 +238,14 @@ async function main() {
       agent: lane.agent,
       model: lane.model,
       variant: lane.variant,
-      messages: n,
+      messages: total,
+      pricedMessages: n,
+      unpricedShare: +((unpriced / total) * 100).toFixed(0),
       cash: +cash.toFixed(4),
-      perMessage: +(cash / n).toFixed(5),
+      perMessage: +(cash / total).toFixed(5),
       perMessageP90: +perMsgP90.toFixed(5),
-      ratioMedian: +median.toFixed(2),
-      ratioP90: +p90.toFixed(2),
+      ratioMedian: n ? +median.toFixed(2) : null,
+      ratioP90: n ? +p90.toFixed(2) : null,
       inputM: +(ti / 1e6).toFixed(2),
       outputM: +(to / 1e6).toFixed(2),
       cacheReadM: +(tc / 1e6).toFixed(1),
@@ -221,9 +253,13 @@ async function main() {
     };
     out.push(entry);
     const label = `${lane.agent} (${lane.model} @${lane.variant})`;
+    if (total >= 20 && n < 20)
+      warnings.push(
+        `WARN ${label}: only ${n} priced messages of ${total} (${entry.unpricedShare}% unpriced subscription rows) — ratio tripwire has low coverage`,
+      );
     if (n >= 20 && median > WARN_RATIO_MEDIAN)
       warnings.push(
-        `WARN ${label}: billed ${median.toFixed(2)}x catalogue at the median over ${n} messages — the router moved this lane off its cheap endpoints`,
+        `WARN ${label}: billed ${median.toFixed(2)}x catalogue at the median over ${n} priced messages — the router moved this lane off its cheap endpoints`,
       );
     if (n >= 10 && p90 > WARN_RATIO_P90)
       warnings.push(
@@ -247,16 +283,18 @@ async function main() {
       `billed vs catalogue since ${d} (median > ${WARN_RATIO_MEDIAN}x warns, ${skipped} rows skipped)\n`,
     );
     console.log(
-      "agent         model                                   variant   msgs    cash   $/msg   med  p90  cache%",
+      "agent         model                                   variant   msgs  priced    cash   $/msg   med  p90  cache%  unpriced%",
     );
     for (const e of out as any[]) {
+      const med = e.ratioMedian == null ? "—" : String(e.ratioMedian);
+      const p90v = e.ratioP90 == null ? "—" : String(e.ratioP90);
       console.log(
-        `${String(e.agent).padEnd(13)} ${String(e.model).padEnd(39)} ${String(e.variant).padEnd(8)} ${String(e.messages).padStart(5)} $${String(e.cash).padStart(7)} ${String(e.perMessage).padStart(7)} ${String(e.ratioMedian).padStart(5)} ${String(e.ratioP90).padStart(4)} ${String(e.cacheShare).padStart(5)}%`,
+        `${String(e.agent).padEnd(13)} ${String(e.model).padEnd(39)} ${String(e.variant).padEnd(8)} ${String(e.messages).padStart(5)} ${String(e.pricedMessages).padStart(6)} $${String(e.cash).padStart(7)} ${String(e.perMessage).padStart(7)} ${med.padStart(5)} ${p90v.padStart(4)} ${String(e.cacheShare).padStart(5)}% ${String(e.unpricedShare).padStart(9)}%`,
       );
     }
     console.log();
     if (warnings.length) for (const w of warnings) console.log(w);
-    else console.log("no warnings: every lane bills near its catalogue vector.");
+    else console.log("no warnings: priced lanes bill near their catalogue vectors.");
   }
 }
 

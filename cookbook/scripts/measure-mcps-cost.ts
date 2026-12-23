@@ -193,14 +193,7 @@ function discoverConfigFiles(project: string): Array<{ path: string; scope: "glo
 }
 
 function readConfig(path: string): any {
-  const text = readFileSync(path, "utf8");
-  if (typeof (Bun as any).JSONC?.parse === "function") return (Bun as any).JSONC.parse(text);
-  // Fallback: strip // comments and trailing commas (good enough for JSONC config files).
-  const stripped = text
-    .replace(/^\s*\/\/.*$/gm, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/,\s*([}\]])/g, "$1");
-  return JSON.parse(stripped);
+  return (Bun as any).JSONC.parse(readFileSync(path, "utf8"));
 }
 
 function loadEntries(args: Args): {

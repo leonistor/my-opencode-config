@@ -29,7 +29,7 @@ setup, verification and the traps already met. Index and writing conventions:
 | --- | --- |
 | `opencode.jsonc` | Providers, plugins, policies, permissions |
 | `cli.json` | TUI: theme, `attention` (notifications, sound), session display |
-| `oh-my-opencode-slim.json` | Model presets: `opencode-go` (active), `go-peak`, `openrouter`, `nomoney` |
+| `oh-my-opencode-slim.json` | Model presets: `opencode-go` (default outside DeepSeek 2× hours), `go-peak` (2× hours), `openrouter`, `nomoney` — `preset` holds the last applied switch |
 | `opencode-mem.jsonc` | Memory tuning: embeddings, capture lane, scope, retention |
 | `scripts/model-table.ts` | Backs `/suggest-models <preset>` |
 | `scripts/lane-rates.ts` | What each lane actually paid, vs its catalogue vector |

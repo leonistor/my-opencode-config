@@ -28,8 +28,9 @@ retitled after the fact; superseded status is marked here.
 | 2026-12-20 | [cmux-notifications-and-prompt-search-2026-12-20.md](research/cmux-notifications-and-prompt-search-2026-12-20.md) | Record — scoped notifications fix and prompt search |
 | 2026-12-21 | [bun-development-skill-drift-2026-12-21.md](research/bun-development-skill-drift-2026-12-21.md) | Applied — installed skill restored to 1.5 and verified; root-cause follow-up open |
 | 2026-12-22 | [mistral-5-options-2026-12-22.md](research/mistral-5-options-2026-12-22.md) | Record — skipped the Mistral 5 promo; no config change |
+| 2026-12-23 | [config-review-2026-12-23.md](research/config-review-2026-12-23.md) | Applied — oracle-assisted code/docs review vs OpenCode v2.6.7 |
 
 ## Scripts
 
-The root scripts live in `../scripts/`: `lane-rates.ts` (billed vs catalogue per
+The scripts live in `../scripts/`: `lane-rates.ts` (billed vs catalogue per
 lane) and `model-table.ts` (backing `/suggest-models`).

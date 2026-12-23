@@ -18,11 +18,17 @@
   //     `max` on 2026-12-07; the live session was switched with
   //     `session.switchModel` and now records `max`.
   // Measured cost of max on this lane: +~$2.5/mo (~1% of the $200 Go Plus
-  // limit). Model is the same `deepseek-v4.1-flash` the opencode-go preset pins.
+  // limit). This root `model` is the plan/orchestrator default outside peak
+  // hours; the slim preset's `preset` key records the last applied switch
+  // (currently `go-peak`), not a separate model authority.
   // Peak hours: deepseek-v4.1-flash bills 2× Mon–Fri 01:00–04:00 and
-  // 06:00–10:00 UTC. In that window run `/preset go-peak` *and* switch the
-  // session model to opencode-go/hy4-flash — the preset binds the subagents,
-  // not the primary agent (docs/oh-my-opencode-slim-models.md § The go-peak preset).
+  // 06:00–10:00 UTC (03:00–06:00 and 08:00–12:00 EET). In that window run
+  // `/preset go-peak` *and* switch the session model to
+  // opencode-go/hy4-flash — the preset binds the subagents, not the primary
+  // agent. Back to `/preset opencode-go` outside the window. Under go-peak the
+  // orchestrator subagent row is hy4-flash @ high, so the root model and the
+  // active preset's orchestrator intentionally differ during peak hours
+  // (docs/oh-my-opencode-slim-models.md § The go-peak preset).
   "model": {
     "providerID": "opencode-go",
     "model": "deepseek-v4.1-flash",
@@ -384,8 +390,9 @@
         // `session_v2` still hold `deepseek/deepseek-v4.1-flash:floor`; deleting
         // the ID outright made each one fail with `ModelUnavailable` on resume
         // (that is the 04:41 no-route above). This alias sends the plain model
-        // ID on the same order, and declares what models.dev would have supplied
-        // for the alias key. Remove it once those sessions age out.
+        // ID on the same order, and mirrors the current models.dev vector for
+        // the alias key (refreshed 2026-12-23). Remove it once those sessions
+        // age out.
         "deepseek/deepseek-v4.1-flash:floor": {
           "modelID": "deepseek/deepseek-v4.1-flash",
           "name": "DeepSeek V4.1 Flash (legacy pin)",
@@ -415,9 +422,9 @@
           },
           "limit": { "context": 1048576, "output": 393216 },
           "cost": {
-            "input": 0.14,
-            "output": 0.42,
-            "cache": { "read": 0.0042 },
+            "input": 0.13,
+            "output": 0.59,
+            "cache": { "read": 0.002 },
           },
         },
         // The minimax floor below is the last hand-declared endpoint pin.

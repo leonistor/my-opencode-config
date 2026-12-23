@@ -1,15 +1,21 @@
 # oh-my-opencode-slim: model presets and rationale
 
-Presets for `~/.config/opencode/oh-my-opencode-slim.json`. The active preset is
-whatever its `preset` key names — that key is authoritative (currently
-`opencode-go`, since 2026-11-26; `openrouter` was active 11-22 → 11-26). Four
-presets exist:
+Presets for `~/.config/opencode/oh-my-opencode-slim.json`. The `preset` key
+records the **last applied switch**, not a fixed standing choice: the working
+strategy is `opencode-go` outside DeepSeek's 2× window and `/preset go-peak`
+inside it, so the two `deepseek-v4.1-flash` lanes avoid 2× billing. The checked-in
+file currently holds `go-peak` from the last switch (2026-12-21/22); `openrouter`
+was active 11-22 → 11-26. Four presets exist:
 
-- **`opencode-go`** — the subscription lane set and the daily driver since
-  2026-11-26. Everything on the Go subscription, balance leaning cheap.
+- **`opencode-go`** — the baseline subscription lane set since 2026-11-26.
+  Everything on the Go subscription, balance leaning cheap. Run `/preset
+  opencode-go` when leaving DeepSeek's 2× window.
 - **`go-peak`** — `opencode-go` for DeepSeek's 2× window (Mon–Fri 03:00–06:00
-  and 08:00–12:00 EET). The two `deepseek-v4.1-flash` lanes move to
-  `hy4-flash`; the oracle, explorer and designer do not change.
+  and 08:00–12:00 EET / 01:00–04:00 and 06:00–10:00 UTC). The two
+  `deepseek-v4.1-flash` lanes move to `hy4-flash`; the oracle, explorer and
+  designer do not change. Run `/preset go-peak` *and* switch the session model to
+  `opencode-go/hy4-flash` inside the window — the preset binds subagents, not
+  the primary agent.
 - **`openrouter`** — the all-cash alternative, active 2026-11-22 → 11-26. The
   deepseek lanes are the plain catalogue entry with a model-level
   `provider.order` pin to cheap-cache hosts (since 2026-11-26; the `:floor` was
@@ -423,7 +429,8 @@ roughly half the allowance burn off the subscription for single-digit cash.
 | --- | --- | --- | --- | --- |
 | orchestrator | `opencode-go/deepseek-v4.1-flash` | `high` | Go ($200) | The plan lane: highest token volume, ~97% cache read, the cheapest Go cache rate. |
 | oracle | `openrouter/z-ai/glm-5.3` | `high` | OpenRouter cash | Cross-family reasoner, 1M ctx, `high` proven — never `low` (GLM `@low` is the degenerate pair; see Gotchas). ~$3.85/mo on the measured mix at the 2026-11-13 rates; cheaper at the 2026-11-22 rates (0.07/1.40/0.069). GLM has no real cache discount, so a longer-session oracle drifts toward the input rate. Frees the Go V4 Pro allowance. |
-| explorer | `deepseek/deepseek-v4.1-flash` → `mistral/mistral-small-2603` | `low` / `none` | OpenRouter cash | Plain catalogue routing; the model carries a working `@low`, and its cache-read rate ($0.001/M, 2026-11-22) is the cheapest term on the lane. Stayed plain when the `openrouter` lanes restored `:floor` the same day — the rates are equal either way. |
+| explorer | `deepseek/deepseek-v4.1-flash` → `mistral/mistral-small-2603` | `low` / `none` | OpenRouter cash | Plain catalogue routing; the model carries a working `@low`, and its cache-read rate ($0.001/M on 2026-11-22; $0.002/M in the current
+catalogue) is the cheapest term on the lane. Stayed plain when the `openrouter` lanes restored `:floor` the same day — the rates are equal either way. |
 | designer | `opencode-go/mimo-v2.6-flash` | — (no ladder) | Go ($120) | Cheapest vision lane in the catalogue and the lowest cache-read rate of any model here. No ladder, so it cannot degenerate the way GLM `@low` did. The measured designer mix prices at ≈$1–2/mo on it. |
 | fixer | `deepseek/deepseek-v4.1-flash` → `mistral/mistral-small-2603` | `high` / `high` | OpenRouter cash | Scoped implementation on the same proven profile, at per-token cash. |
 
@@ -497,7 +504,8 @@ Entries advance on transient errors (429/403/401/410, 5xx/524, queue-full,
 spent allowance, empty response), not on quality. All entries share the
 `openrouter` provider ID, so a dead key or spent allowance skips the rest —
 only `nomoney`'s Mistral tails cover that. The cross-family tail is the
-reliability net; ds-v4.1-flash is cheap enough (catalogue 0.14/0.42/0.0042) that
+reliability net; ds-v4.1-flash is cheap enough (catalogue 0.13/0.59/0.002 as of
+2026-12-23; 0.14/0.42/0.0042 on 2026-11-26) that
 the fallback's only job is staying up, not saving money. On the oracle the tail
 is the *other* cross-family reasoner, so a bad Inkling week still answers in a
 different house style than the volume lanes.
@@ -1011,3 +1019,9 @@ history (`git log --follow -- docs/oh-my-opencode-slim-models.md`).
   `exa_*` on explorer/oracle/designer/fixer; `open-pencil_*` on
   oracle/explorer/fixer). Verified the plugin config loads clean on 3.0.10 with
   zero warnings.
+- **2026-12-23 — documented the `opencode-go` ↔ `go-peak` switching strategy.**
+  `32a707d` switched the checked-in `preset` to `go-peak` for DeepSeek's 2×
+  window, so the file now holds the last applied switch rather than a standing
+  daily-driver declaration. Docs no longer call one preset "active": run
+  `/preset go-peak` + session model `opencode-go/hy4-flash` during the 2× window
+  (Mon–Fri 03:00–06:00 / 08:00–12:00 EET) and `/preset opencode-go` outside it.
