@@ -29,6 +29,8 @@ retitled after the fact; superseded status is marked here.
 | 2026-12-21 | [bun-development-skill-drift-2026-12-21.md](research/bun-development-skill-drift-2026-12-21.md) | Applied — installed skill restored to 1.5 and verified; root-cause follow-up open |
 | 2026-12-22 | [mistral-5-options-2026-12-22.md](research/mistral-5-options-2026-12-22.md) | Record — skipped the Mistral 5 promo; no config change |
 | 2026-12-23 | [config-review-2026-12-23.md](research/config-review-2026-12-23.md) | Applied — oracle-assisted code/docs review vs OpenCode v2.6.7 |
+| 2026-12-25 | [glm-5.3-pricing-2026-12-25.md](research/glm-5.3-pricing-2026-12-25.md) | Record — Hetzner vs OpenRouter vs opencode-go GLM 5.3 rates |
+| 2026-12-25 | [siterr-review-model-2026-12-25.md](research/siterr-review-model-2026-12-25.md) | Record — one-off siterr review pick: OpenRouter Claude Opus 5.6 @ xhigh; no preset change |
 
 ## Scripts
 
