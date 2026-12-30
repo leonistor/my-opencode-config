@@ -7,21 +7,10 @@ agent instructions.
 ## Recipes
 
 Procedures for setting up and running agentic tooling across projects, each with
-setup, verification and the traps already met. Index and writing conventions:
-[cookbook/README.md](cookbook/README.md).
-
-- **[agentation in a Vite app](cookbook/agentation-vite.md)** — point at the
-  running UI, have the comments reach the agent, per session.
-- **[OpenPencil: wireframes and full design](cookbook/openpencil-design.md)** —
-  which mode, which tool surface, what comes back out.
-- **[OpenSpec roadmap and status sync](cookbook/openspec-roadmap-sync.md)** — a
-  generated `STATUS.md` and a sealed `ROADMAP.md` that cannot drift.
-- **[Adversarial docs review](cookbook/adversarial-docs-review.md)** — find docs
-  that claim more than the code does, with evidence.
-- **[Vocabulary standardisation](cookbook/vocabulary-standardization.md)** — one
-  word per concept, and how it stays that way.
-- **[Web capture](cookbook/web-capture.md)** — a page as markdown that keeps the
-  content, which fetcher to reach for, and how to prove it.
+setup, verification and the traps already met. The full recipe table (with
+one-line prompts) and writing conventions live in
+[cookbook/README.md](cookbook/README.md) — that table is the single index, so it
+is not duplicated here.
 
 ## What is here
 
@@ -125,6 +114,12 @@ lane). `autoUpdate` is on, so a version bump is worth a look at its config.
 and automatic capture deserves a periodic audit. `ctx` 2.7.1 answers "what did we
 decide in that old session"; the frozen `opencode-history-search-v2` plugin and
 its DB symlink were retired on 2026-12-12. Details: `RESOURCES.md` § Agent memory.
+
+Project context: `ctx graph index . --no-semantic` is indexed locally in this
+config repo, `~/work/siterr` and `~/work/grimoire` (`.graf/` is gitignored);
+refresh with `ctx graph update` and verify with `ctx graph check-update`.
+`/onboard <task>` runs a read-only, task-aware briefing over git state,
+`ctx search` and the code graph; the `ctx` skill is loaded globally.
 
 ## Plannotator
 

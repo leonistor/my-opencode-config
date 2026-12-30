@@ -10,7 +10,7 @@ Task: $ARGUMENTS
 2. Check current branch, status and recent commits.
 3. If `openspec/` exists, identify active changes related to the task.
 4. Ground prior decisions and failed attempts with `ctx search` (follow the `ctx` skill).
-5. On indexed projects (`ctx graph stats`), use `ctx graph search`, `callers` or `impact` for the subsystem named in the task; state generation/limits if the graph is stale or absent.
+5. On indexed projects (`ctx graph stats` and `ctx graph check-update`), use `ctx graph search`, `callers` or `impact` for the subsystem named in the task; state generation, unresolved references and freshness limits if the graph is stale or absent.
 6. Identify existing components to reuse before proposing new ones.
 7. Flag contradictions between memory, docs and current code — verify against source.
 
