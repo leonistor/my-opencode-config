@@ -85,10 +85,12 @@
     // `orchestrator`; disable the built-in explore/general agents.
     "explore": { "disabled": true },
     "general": { "disabled": true },
-    // oh-my-opencode-slim 3.0.10 removed per-agent `skills` / `mcps` arrays
-    // from oh-my-opencode-slim.json; MCP access is native permissions now
-    // (`<server>_*` actions). These rules preserve the old preset scoping for
-    // the always-on servers: context7 instructions (~490 Code Mode tokens) are
+    // oh-my-opencode-slim 3.0.10 removed per-agent `skills` / `mcps` arrays;
+    // 3.0.11 restored them as registration-time grants, but these native
+    // `agents.<id>.permissions` rules (`<server>_*` actions) still run after
+    // registration and remain the active scoping here, preserving the old
+    // preset scoping for the always-on servers: context7 instructions
+    // (~490 Code Mode tokens) are
     // explorer-only, gh_grep is explorer/orchestrator-only, exa is
     // orchestrator-only. `open-pencil` is allowed on orchestrator and designer
     // only — the global entry ships disabled and the OpenPencil recipe enables
@@ -130,8 +132,9 @@
   },
   // OpenPencil design tooling. There is no dedicated `pencil` subagent: the
   // custom agent was removed on 2026-12-23 (oh-my-opencode-slim 3.0.10 retired
-  // agents.<id>.permission/mcps in its config), and the wireframe pass now runs
-  // in the session's current agent following cookbook/openpencil-design.md.
+  // agents.<id>.permission/mcps; 3.0.11 restored the selectors but not the
+  // agent), and the wireframe pass now runs in the session's current agent
+  // following cookbook/openpencil-design.md.
   // The stdio bridge discovers the
   // running desktop app and forwards tool calls to its MCP server; the bridge
   // scopes its own file inputs/outputs to the workspace (OPENPENCIL_MCP_ROOT

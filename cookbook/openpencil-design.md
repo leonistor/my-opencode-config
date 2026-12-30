@@ -12,7 +12,8 @@ editor.
 
 There is no dedicated `pencil` subagent. It was removed on 2026-12-23 with
 oh-my-opencode-slim 3.0.10, which retired `agents.<id>.permission` / `mcps` in
-its config; the `open-pencil` skill plus this recipe are the prompt now.
+its config; 3.0.11 restored those selectors but not the agent. The `open-pencil`
+skill plus this recipe are the prompt now.
 
 ## Pick the mode first
 
@@ -115,10 +116,12 @@ itself (the `open-pencil` skill carries the API detail):
 - **Silent unrestricted sessions** — regenerating only the global denylist left
   two project configs with full tool access. Update every config that repeats the
   entry.
-- **Every enabled session pays** — since omo-slim 3.0.10 there is no per-agent
-  `mcps` scoping; an enabled server is visible to any agent that does not deny
-  its `<server>_*` action. The wireframe set costs ~181 Code Mode tokens of
-  instructions + catalog (measured 2026-12-17), and `codemode: false` would put
+- **Every enabled session pays** — omo-slim 3.0.10 removed per-agent `mcps`
+  scoping and 3.0.11 restored it as a registration-time grant, but the active
+  scoping on this host is native `agents.<id>.permissions`: an enabled server is
+  visible to any agent that does not deny its `<server>_*` action. The wireframe
+  set costs ~181 Code Mode tokens of instructions + catalog (measured
+  2026-12-17), and `codemode: false` would put
   all 42 schemas (~9.5k tokens) into the session; keep the entry per session or
   per project and leave `codemode` at its default.
 - **Reload after config edits** — plugin config and new plugin builds load at

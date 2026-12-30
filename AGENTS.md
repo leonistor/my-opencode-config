@@ -35,7 +35,7 @@ Standing preferences for projects I own.
   part of the scaffolding unless I opt that project out. Existing repos keep what they have — add
   OpenSpec to one only when I ask. Where `openspec/` exists, use it for change proposals and
   decisions that matter — never a scratch file.
-  - **OpenSpec 2.x (this machine: 2.4.1).** The root holds `openspec/config.yaml` (schema,
+  - **OpenSpec 2.x (this machine: 2.5.0).** The root holds `openspec/config.yaml` (schema,
     project `context:`, per-artifact `rules:`, `operations.<op>.guidance:`, and — since 2.3/2.4 —
     `lifecycle:` actions and linked `presets:`) and `openspec/specs/` + `openspec/changes/`.
     There is no `project.md` any more: context that an agent could not infer from the code goes
@@ -190,7 +190,7 @@ fast tool silently returns nothing.
 
 OpenCode's built-in TUI plugin `opencode.notifications` alerts for every
 session event on the shared `opencode serve --service` stream, with no
-ownership check (anomalyco/opencode#51014, still open in 2.6.7; PR #51018
+ownership check (anomalyco/opencode#51014, still open in 2.7.0; PR #51018
 unmerged on `dev`). With several
 OpenCode TUIs attached, one session's completion rings every unfocused TUI,
 and cmux attributes each terminal's OSC notification to that terminal's

@@ -2,7 +2,7 @@
 
 **Use when** a page's text is evidence: researching a product or tool, saving docs
 before they change, quoting a pricing page, building a corpus another project will
-read. **Do not use** for a quick look inside a session — `webfetch` is fine there —
+read. **Do not use** for a quick look inside a session — Code Mode `fetch` is fine there —
 or when the page's JavaScript behaviour *is* the thing; that is `playwriter`.
 
 The rule the measurements below support: **one fetcher per job**, and never judge a
@@ -21,7 +21,7 @@ noise = output words the page does not have):
 | html-to-markdown, raw | 35,058 B · 91.0% · +316 | 25,848 B · 98.9% · +287 | 46,616 B · 98.2% · +52 |
 | crawlberg `scrape --format markdown` | 8,844 B · 89.7% · +202 | 3,451 B · 97.8% · +171 | 21,765 B · 97.9% · +210 |
 | pandoc | 10,816 B · **6.3%** · +986 | 277 B · 11.8% · +13 | 188,631 B · 74.2% · +10,933 |
-| opencode `webfetch` | prose only, images dropped, JS counters blank | **cookie footer only** | not fetched |
+| opencode `webfetch` (pre-2.7.0 tool) | prose only, images dropped, JS counters blank | **cookie footer only** | not fetched |
 
 A second pass on four unfamiliar sites (same day, flags below) held up:
 
@@ -37,7 +37,8 @@ The division of labour:
 - **Body text** → `html-to-markdown --preprocess --preset standard`.
 - **Finding the pages** → `crawlberg map` (90 URLs in 0.19 s on the first site).
 - **Metadata, images, `json_ld`, raw HTML** → `crawlberg scrape --format json`.
-- **Never** `pandoc` on a JS-rendered site, and **never** `webfetch` for capture: it
+- **Never** `pandoc` on a JS-rendered site, and **never** Code Mode `fetch` (formerly
+  the `webfetch` tool, removed in OpenCode 2.7.0) for capture: it
   returned a cookie footer for a page whose content was server-rendered, silently.
   One silent empty result disqualifies a tool for bulk work.
 
@@ -108,7 +109,8 @@ An SPA can answer 404 with an HTML page, so check the first bytes for `<!doctype
 
 ## Failure modes, all met
 
-- `webfetch` returning the cookie footer as success (`very_short_content`).
+- Code Mode `fetch` / pre-2.7.0 `webfetch` returning the cookie footer as success
+  (`very_short_content`).
 - `pandoc` reading a Next.js page literally: 6.3% coverage, 188 KB of script noise.
 - `crawlberg --browser-mode always` byte-identical to static and 8× slower; it did
   not wait for JS-animated counters either.

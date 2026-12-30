@@ -1025,3 +1025,11 @@ history (`git log --follow -- docs/oh-my-opencode-slim-models.md`).
   daily-driver declaration. Docs no longer call one preset "active": run
   `/preset go-peak` + session model `opencode-go/hy4-flash` during the 2× window
   (Mon–Fri 03:00–06:00 / 08:00–12:00 EET) and `/preset opencode-go` outside it.
+- **2026-12-30 — oh-my-opencode-slim 3.0.11 restored per-agent selectors.** PR
+  #2094 brought back `skills`, `skills_add`/`skills_remove`,
+  `skills_include_local` and `mcps` in `oh-my-opencode-slim.json` as
+  registration-time grants (including Marketplace owner grants); the installed
+  schema notes native `opencode.json[c]` rules still run after registration.
+  No config revert: the native `agents.<id>.permissions` rules in
+  `opencode.jsonc` remain the active scoping, and the `pencil` agent was not
+  restored. `opencode plugin check` reports 3.0.11 current with zero warnings.

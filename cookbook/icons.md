@@ -65,8 +65,9 @@ project; the recipe names a default so agents do not improvise one each time.
   `cp -R node_modules/@master/icons/skills/master-icons .opencode/skills/master-icons`
   and commit it. Keep `~/.agents/skills` and `~/.config/opencode/skills` untouched.
 - **No grant needed.** oh-my-opencode-slim 3.0.10 removed `skills_include_local`
-  and `skills_add` from `oh-my-opencode-slim.json`; OpenCode discovers project
-  skills from `.opencode/skills/` automatically and the base policy allows them.
+  and `skills_add` from `oh-my-opencode-slim.json`; 3.0.11 restored them as
+  registration-time selectors. OpenCode discovers project skills from
+  `.opencode/skills/` automatically and the base policy allows them.
   If the project denies skills with a `skill.use` policy or an agent rule, allow
   `master-icons` for the UI-writing agents in the project's
   `.opencode/opencode.jsonc`:
@@ -127,7 +128,7 @@ project; the recipe names a default so agents do not improvise one each time.
 - **Licence notices.** Master Icons' adapted drawings and brand marks need their notices when redistributed; Lucide has no brand logos.
 - **Name collision.** `icons.master.co` ≠ `mastericons.com`; `@master/icons-*` is the real npm family.
 - **New-library risk.** Master Icons is ~1 month old; re-check releases and maintenance before making it a multi-project standard.
-- **Skill not visible to an agent.** OpenCode discovers `.opencode/skills/` automatically (omo-slim 3.0.10 removed `skills_include_local`/`skills_add`); a `skill.use` policy or an agent deny rule can block activation. Restore it with an `agents.<id>.permissions` rule `{ "action": "skill", "resource": "master-icons", "effect": "allow" }` in the project's `.opencode/opencode.jsonc`; grant edits need a host reload. Do not conclude the skill is broken from a session started before the edit.
+- **Skill not visible to an agent.** OpenCode discovers `.opencode/skills/` automatically (omo-slim 3.0.10 removed `skills_include_local`/`skills_add`; 3.0.11 restored them as registration-time selectors); a `skill.use` policy or an agent deny rule can block activation. Restore it with an `agents.<id>.permissions` rule `{ "action": "skill", "resource": "master-icons", "effect": "allow" }` in the project's `.opencode/opencode.jsonc`; grant edits need a host reload. Do not conclude the skill is broken from a session started before the edit.
 - **MCP context cost.** Prefer the skill + CLI over an icon MCP server for ordinary work.
 
 ## Project knobs

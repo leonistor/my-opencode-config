@@ -67,9 +67,10 @@ bill or to estimate tool-call output: it measures the standing prompt cost from
 - **`disabled: true`.** Zero. `/mcps` connect is runtime state: it does not edit config and
   resets on a service restart or config reload.
 - **Per-agent filters.** A server's instructions are omitted when an agent's permissions
-  deny every one of its tools. Since oh-my-opencode-slim 3.0.10 the per-agent `mcps`/`skills`
-  arrays in `oh-my-opencode-slim.json` are removed; access is native
-  `agents.<id>.permissions` rules in `opencode.jsonc` (`<server>_*` actions). On this host
+  deny every one of its tools. oh-my-opencode-slim 3.0.10 removed the per-agent `mcps`/`skills`
+  arrays in `oh-my-opencode-slim.json`; 3.0.11 restored them as registration-time grants,
+  but native `agents.<id>.permissions` rules in `opencode.jsonc` (`<server>_*` actions)
+  still run after registration and are the active scoping on this host. On this host
   `context7_*` is denied on orchestrator, oracle, designer and fixer; `gh_grep_*` and `exa_*`
   are denied on oracle, designer and fixer (`exa_*` also on explorer; `gh_grep_*` is allowed
   on orchestrator and explorer); `open-pencil_*` is denied on oracle, explorer and fixer and
@@ -205,8 +206,10 @@ Takeaways:
   or catalog cost for a session that has the servers connected.
 - `context7` is denied on `orchestrator`/`oracle`/`designer`/`fixer` via native
   `agents.<id>.permissions` in `opencode.jsonc` (3.0.10 replaced the old preset
-  `!context7` syntax), so an orchestrator session pays ~176 tokens (exa + gh_grep
-  + project four); `explorer`'s remaining MCPs are context7 + gh_grep (~495).
+  `!context7` syntax; 3.0.11 restored that syntax as a registration-time grant,
+  while these native rules remain the active scoping here), so an orchestrator
+  session pays ~176 tokens (exa + gh_grep + project four); `explorer`'s
+  remaining MCPs are context7 + gh_grep (~495).
   Built-in plan/build sessions see all enabled servers.
 - `kaneo` returned `HTTP 401: Missing or invalid token — needs OAuth sign-in`; the probe
   could not measure its 42 tools (log-recorded) while disconnected. Its recipe estimates
