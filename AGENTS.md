@@ -232,7 +232,7 @@ Skills are reusable knowledge packages. Load them on-demand for specialized task
 Load a skill with the built-in `skill` tool before starting matching work:
 
 - `skill(name="openspec")` — the router in front of the twelve `openspec-*` steps
-- `skill(name="ctx")` — prior agent work, blame and graph queries on indexed projects
+- `skill(name="ctx")` — prior agent work, blame and graph queries on indexed projects; `/onboard <task>` gives a task-aware context briefing
 - `skill(name="plannotator-inbox")` — thread, question and action syntax before sending
 
 ### Skills that are not loaded

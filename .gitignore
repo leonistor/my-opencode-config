@@ -1,6 +1,8 @@
 node_modules
 package.json
 bun.lock
+# Local ctx code graph index (regenerable: ctx graph index .)
+.graf/
 **/*.lock
 **/*.bak
 *.bak
